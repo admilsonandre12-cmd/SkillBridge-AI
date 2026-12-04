@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">SkillBridge AI</string>
-    <string name="home_title">Aprenda competências. Descubra oportunidades.</string>
-    <string name="home_subtitle">Aprenda competências. Descubra oportunidades. Construa o seu futuro.</string>
-    <string name="start_button">Começar</string>
-    <string name="welcome_title">Bem-vindo ao SkillBridge AI</string>
-    <string name="dashboard_subtitle">O seu futuro começa aqui.</string>
-    <string name="learning">Aprendizagem</string>
-    <string name="opportunities">Oportunidades</string>
-    <string name="ai_assistant">Assistente AI</string>
-    <string name="back_button">Voltar</string>
-</resources>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>
