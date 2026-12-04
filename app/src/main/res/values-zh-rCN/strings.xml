@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkillBridge AI</string>
+
+    <string name="home_title">SkillBridge AI</string>
+    <string name="home_subtitle">学习新技能。\n发现新机会。\n创造你的未来。</string>
+    <string name="start_button">开始使用</string>
+
+    <string name="welcome_title">欢迎来到 SkillBridge AI！</string>
+    <string name="dashboard_subtitle">你的未来从这里开始。</string>
+
+    <string name="learning">📚 学习</string>
+    <string name="opportunities">🌍 机会</string>
+    <string name="ai_assistant">🤖 AI 助手</string>
+
+    <string name="back_button">返回首页</string>
+</resources>
