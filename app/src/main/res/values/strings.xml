@@ -2,21 +2,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SkillBridge AI</string>
-
-    <!-- Página inicial -->
     <string name="home_title">SkillBridge AI</string>
     <string name="home_subtitle">Aprende competências.\nDescobre oportunidades.\nConstrói o teu futuro.</string>
     <string name="start_button">Explorar a plataforma</string>
     <string name="welcome_title">Bem-vindo à SkillBridge AI!</string>
     <string name="dashboard_subtitle">O teu futuro começa aqui.</string>
-
-    <!-- Apresentação -->
     <string name="home_heading">O teu futuro começa aqui.</string>
     <string name="home_description">Aprende, descobre oportunidades e utiliza a inteligência artificial para construir o teu futuro.</string>
     <string name="featured_title">Descobre o que podes alcançar</string>
     <string name="featured_description">Explora diferentes caminhos para desenvolver as tuas competências e encontrar novas oportunidades.</string>
-
-    <!-- Áreas da plataforma -->
     <string name="learning">📚 Aprendizagem</string>
     <string name="opportunities">🌍 Oportunidades</string>
     <string name="ai_assistant">🤖 Assistente AI</string>
@@ -24,13 +18,9 @@
     <string name="scholarships">🎓 Bolsas de estudo</string>
     <string name="training">📖 Formação</string>
     <string name="remote_work">🌐 Trabalho remoto</string>
-
-    <!-- Conta -->
     <string name="account_title">A tua conta</string>
     <string name="login_register">Iniciar sessão / Criar conta</string>
     <string name="public_access">Explora gratuitamente. Cria uma conta quando quiseres inscrever-te ou utilizar funcionalidades pessoais.</string>
-
-    <!-- Navegação -->
     <string name="menu_title">Menu</string>
     <string name="about">Sobre nós</string>
     <string name="contact">Contacto</string>
