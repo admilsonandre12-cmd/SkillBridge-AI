@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SkillBridge AI</string>
+
+    <string name="home_title">SkillBridge AI</string>
+    <string name="home_subtitle">Lerne neue Fähigkeiten.\nEntdecke Möglichkeiten.\nGestalte deine Zukunft.</string>
+    <string name="start_button">Loslegen</string>
+
+    <string name="welcome_title">Willkommen bei SkillBridge AI!</string>
+    <string name="dashboard_subtitle">Deine Zukunft beginnt hier.</string>
+
+    <string name="learning">📚 Lernen</string>
+    <string name="opportunities">🌍 Möglichkeiten</string>
+    <string name="ai_assistant">🤖 KI-Assistent</string>
+
+    <string name="back_button">Zurück zum Start</string>
+</resources>
