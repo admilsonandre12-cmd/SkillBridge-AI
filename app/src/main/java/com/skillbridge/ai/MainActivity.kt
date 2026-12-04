@@ -51,21 +51,21 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "SkillBridge AI"
+            text = getString(R.string.home_title)
             textSize = 34f
             setTextColor(branco)
             gravity = Gravity.CENTER
         }
 
         val subtitle = TextView(this).apply {
-            text = "Aprende competências.\nDescobre oportunidades.\nConstrói o teu futuro."
+            text = getString(R.string.home_subtitle)
             textSize = 18f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, dp(32))
         }
 
-        val button = criarBotao("Começar") {
+        val button = criarBotao(getString(R.string.start_button)) {
             showDashboard()
         }
 
@@ -86,14 +86,14 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "Bem-vindo à SkillBridge AI!"
+            text = getString(R.string.welcome_title)
             textSize = 26f
             setTextColor(branco)
             gravity = Gravity.CENTER
         }
 
         val subtitle = TextView(this).apply {
-            text = "O teu futuro começa aqui."
+            text = getString(R.string.dashboard_subtitle)
             textSize = 17f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
@@ -104,9 +104,9 @@ class MainActivity : Activity() {
         layout.addView(subtitle)
 
         val areas = listOf(
-            "📚  Aprendizagem",
-            "🌍  Oportunidades",
-            "🤖  Assistente AI"
+            getString(R.string.learning),
+            getString(R.string.opportunities),
+            getString(R.string.ai_assistant)
         )
 
         for (area in areas) {
@@ -129,7 +129,7 @@ class MainActivity : Activity() {
             layout.addView(card, params)
         }
 
-        val backButton = criarBotao("Voltar ao início") {
+        val backButton = criarBotao(getString(R.string.back_button)) {
             showHome()
         }
 
@@ -143,4 +143,3 @@ class MainActivity : Activity() {
         showHome()
     }
 }
-
