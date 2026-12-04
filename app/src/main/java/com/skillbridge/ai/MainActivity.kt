@@ -2,17 +2,18 @@
 package com.skillbridge.ai
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
-import android.content.res.ColorStateList
-import android.app.AlertDialog
+import android.widget.ColorStateList
 import java.util.Locale
 
 class MainActivity : Activity() {
@@ -20,11 +21,14 @@ class MainActivity : Activity() {
     private val azulEscuro = Color.rgb(11, 27, 51)
     private val azul = Color.rgb(35, 115, 220)
     private val branco = Color.WHITE
+    private val cinzento = Color.LTGRAY
 
     private enum class Screen {
         HOME, DASHBOARD, LEARNING, COURSE,
         MODULE, LESSON, QUIZ,
-        OPPORTUNITIES, ASSISTANT, SETTINGS
+        OPPORTUNITIES, ASSISTANT, SETTINGS,
+        EMPLOYMENT, SCHOLARSHIPS, TRAINING,
+        REMOTE_WORK, ACCOUNT, ABOUT, CONTACT
     }
 
     private var currentScreen = Screen.HOME
@@ -255,7 +259,7 @@ class MainActivity : Activity() {
     private fun criarBotao(texto: String, acao: () -> Unit): Button {
         return Button(this).apply {
             text = texto
-            textSize = 16f
+            textSize = 15f
             setTextColor(branco)
             backgroundTintList = ColorStateList.valueOf(azul)
             setOnClickListener { acao() }
@@ -273,7 +277,7 @@ class MainActivity : Activity() {
             "assistant_title" to listOf("Assistente AI", "AI Assistant", "Asistente AI", "Assistant IA", "KI-Assistent", "مساعد الذكاء الاصطناعي", "AI 助手"),
             "back" to listOf("Voltar", "Back", "Volver", "Retour", "Zurück", "رجوع", "返回"),
             "choose_language" to listOf("Escolher idioma", "Choose language", "Elegir idioma", "Choisir la langue", "Sprache auswählen", "اختر اللغة", "选择语言"),
-            "coming_soon" to listOf("Em breve teremos novidades nesta área.", "More features coming soon.", "Próximamente habrá novedades.", "De nouvelles fonctionnalités bientôt.", "Weitere Funktionen folgen bald.", "المزيد من الميزات قريبًا.", "更多功能即将推出。"),
+            "coming_soon" to listOf("Esta área está em preparação.", "This area is being prepared.", "Esta área está en preparación.", "Cette section est en préparation.", "Dieser Bereich wird vorbereitet.", "هذا القسم قيد الإعداد.", "此区域正在准备中。"),
             "course1" to listOf("Programação e Desenvolvimento", "Programming and Development", "Programación y Desarrollo", "Programmation et développement", "Programmierung und Entwicklung", "البرمجة والتطوير", "编程与开发"),
             "course2" to listOf("Inteligência Artificial", "Artificial Intelligence", "Inteligencia Artificial", "Intelligence artificielle", "Künstliche Intelligenz", "الذكاء الاصطناعي", "人工智能"),
             "course3" to listOf("Inglês para o Trabalho", "English for Work", "Inglés para el trabajo", "Anglais professionnel", "Englisch für den Beruf", "الإنجليزية للعمل", "职场英语"),
@@ -284,7 +288,6 @@ class MainActivity : Activity() {
             "select_course" to listOf("Escolhe um curso para começar.", "Choose a course to get started.", "Elige un curso para comenzar.", "Choisissez un cours pour commencer.", "Wähle einen Kurs aus.", "اختر دورة للبدء.", "选择一门课程开始学习。"),
             "modules" to listOf("Módulos do curso", "Course modules", "Módulos del curso", "Modules du cours", "Kursmodule", "وحدات الدورة", "课程模块"),
             "lessons" to listOf("Lições", "Lessons", "Lecciones", "Leçons", "Lektionen", "الدروس", "课程"),
-            "start_lesson" to listOf("Abrir lição", "Open lesson", "Abrir lección", "Ouvrir la leçon", "Lektion öffnen", "افتح الدرس", "打开课程"),
             "complete_lesson" to listOf("Concluir lição", "Complete lesson", "Completar lección", "Terminer la leçon", "Lektion abschließen", "إكمال الدرس", "完成课程"),
             "lesson_done" to listOf("Lição concluída!", "Lesson completed!", "¡Lección completada!", "Leçon terminée !", "Lektion abgeschlossen!", "تم إكمال الدرس!", "课程已完成！"),
             "course_progress" to listOf("Progresso", "Progress", "Progreso", "Progression", "Fortschritt", "التقدم", "学习进度"),
@@ -297,8 +300,7 @@ class MainActivity : Activity() {
         )
 
         val index = when {
-            tag.startsWith("pt-BR", true) -> 0
-            tag.startsWith("pt") -> 0
+            tag.startsWith("pt", true) -> 0
             tag.startsWith("en") -> 1
             tag.startsWith("es") -> 2
             tag.startsWith("fr") -> 3
@@ -312,12 +314,15 @@ class MainActivity : Activity() {
     }
 
     private fun createLayout(): LinearLayout {
-        return LinearLayout(this).apply {
+        val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(24), dp(24), dp(24), dp(24))
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(12), dp(20), dp(24))
             setBackgroundColor(azulEscuro)
         }
+
+        addMenuBar(layout)
+        return layout
     }
 
     private fun createScrollLayout(): LinearLayout {
@@ -328,13 +333,97 @@ class MainActivity : Activity() {
         return content
     }
 
+    private fun addMenuBar(layout: LinearLayout) {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val brand = TextView(this).apply {
+            text = "✦ SkillBridge AI"
+            textSize = 18f
+            setTextColor(branco)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+
+        val menuButton = criarBotao("☰ Menu") {
+            showMainMenu()
+        }
+
+        bar.addView(
+            brand,
+            LinearLayout.LayoutParams(0, dp(52), 1f)
+        )
+        bar.addView(menuButton)
+
+        layout.addView(
+            bar,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+
+        val divider = View(this).apply {
+            setBackgroundColor(Color.rgb(48, 69, 96))
+        }
+
+        val dividerParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(1)
+        )
+        dividerParams.bottomMargin = dp(20)
+        layout.addView(divider, dividerParams)
+    }
+
+    private fun showMainMenu() {
+        val options = arrayOf(
+            "Iniciar sessão / Criar conta",
+            "Início",
+            "Aprendizagem",
+            "Oportunidades",
+            "Emprego",
+            "Bolsas de estudo",
+            "Formação",
+            "Trabalho remoto",
+            "Assistente AI",
+            "Sobre nós",
+            "Contacto",
+            "Definições"
+        )
+
+        val destinations = arrayOf(
+            Screen.ACCOUNT,
+            Screen.HOME,
+            Screen.LEARNING,
+            Screen.OPPORTUNITIES,
+            Screen.EMPLOYMENT,
+            Screen.SCHOLARSHIPS,
+            Screen.TRAINING,
+            Screen.REMOTE_WORK,
+            Screen.ASSISTANT,
+            Screen.ABOUT,
+            Screen.CONTACT,
+            Screen.SETTINGS
+        )
+
+        AlertDialog.Builder(this)
+            .setTitle("SkillBridge AI")
+            .setItems(options) { _, which ->
+                navigateTo(destinations[which])
+            }
+            .setNegativeButton("Fechar", null)
+            .show()
+    }
+
     private fun addTitle(layout: LinearLayout, text: String) {
         val title = TextView(this).apply {
             this.text = text
             textSize = 25f
             setTextColor(branco)
             gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(20))
+            setPadding(0, dp(8), 0, dp(18))
+            setTypeface(null, android.graphics.Typeface.BOLD)
         }
         layout.addView(title)
     }
@@ -343,20 +432,24 @@ class MainActivity : Activity() {
         val view = TextView(this).apply {
             this.text = text
             textSize = size
-            setTextColor(Color.LTGRAY)
+            setTextColor(cinzento)
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(10), dp(8), dp(16))
+            setPadding(dp(8), dp(8), dp(8), dp(14))
         }
         layout.addView(view)
     }
 
-    private fun addButton(layout: LinearLayout, text: String, action: () -> Unit) {
+    private fun addButton(
+        layout: LinearLayout,
+        text: String,
+        action: () -> Unit
+    ) {
         val button = criarBotao(text, action)
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        params.bottomMargin = dp(12)
+        params.bottomMargin = dp(10)
         layout.addView(button, params)
     }
 
@@ -375,32 +468,95 @@ class MainActivity : Activity() {
             Screen.MODULE -> showModule()
             Screen.LESSON -> showLesson()
             Screen.QUIZ -> showQuiz()
-            Screen.OPPORTUNITIES -> showArea(Screen.OPPORTUNITIES)
-            Screen.ASSISTANT -> showArea(Screen.ASSISTANT)
+            Screen.OPPORTUNITIES -> showOpportunities()
+            Screen.ASSISTANT -> showAssistant()
             Screen.SETTINGS -> showSettings()
+            Screen.EMPLOYMENT -> showCategory(
+                "💼 Emprego",
+                "Oportunidades profissionais de diferentes países e setores."
+            )
+            Screen.SCHOLARSHIPS -> showCategory(
+                "🎓 Bolsas de estudo",
+                "Bolsas, apoios e programas de financiamento dos estudos."
+            )
+            Screen.TRAINING -> showCategory(
+                "📖 Formação",
+                "Cursos, programas de formação e desenvolvimento de competências."
+            )
+            Screen.REMOTE_WORK -> showCategory(
+                "🌐 Trabalho remoto",
+                "Oportunidades de trabalho remoto e colaboração internacional."
+            )
+            Screen.ACCOUNT -> showAccount()
+            Screen.ABOUT -> showAbout()
+            Screen.CONTACT -> showContact()
         }
     }
 
     private fun showHome() {
-        val layout = createLayout()
-        addTitle(layout, "✦\n${getString(R.string.home_title)}")
-        addText(layout, getString(R.string.home_subtitle), 18f)
+        val layout = createScrollLayout()
 
-        addButton(layout, getString(R.string.start_button)) {
+        addTitle(layout, "O teu futuro começa aqui.")
+
+        addText(
+            layout,
+            "Aprende competências, descobre oportunidades e utiliza a inteligência artificial para construir o teu futuro.",
+            18f
+        )
+
+        addButton(layout, "🚀 Explorar a plataforma") {
             navigateTo(Screen.DASHBOARD)
         }
 
-        addButton(layout, "🌐 ${label("language")}") {
-            navigateTo(Screen.SETTINGS)
+        addButton(layout, "🔐 Iniciar sessão / Criar conta") {
+            navigateTo(Screen.ACCOUNT)
         }
 
-        setContentView(layout)
+        addText(layout, "DESCOBRE O QUE PODES ALCANÇAR", 14f)
+
+        addButton(layout, "📚 Aprendizagem") {
+            navigateTo(Screen.LEARNING)
+        }
+
+        addButton(layout, "🌍 Oportunidades") {
+            navigateTo(Screen.OPPORTUNITIES)
+        }
+
+        addButton(layout, "💼 Emprego") {
+            navigateTo(Screen.EMPLOYMENT)
+        }
+
+        addButton(layout, "🎓 Bolsas de estudo") {
+            navigateTo(Screen.SCHOLARSHIPS)
+        }
+
+        addButton(layout, "📖 Formação") {
+            navigateTo(Screen.TRAINING)
+        }
+
+        addButton(layout, "🌐 Trabalho remoto") {
+            navigateTo(Screen.REMOTE_WORK)
+        }
+
+        addButton(layout, "🤖 Assistente AI") {
+            navigateTo(Screen.ASSISTANT)
+        }
+
+        addText(
+            layout,
+            "Explora gratuitamente as áreas públicas. Algumas funcionalidades, como candidaturas e serviços pessoais, exigirão uma conta."
+        )
+
+        addButton(layout, "🌐 Alterar idioma") {
+            navigateTo(Screen.SETTINGS)
+        }
     }
 
     private fun showDashboard() {
-        val layout = createLayout()
-        addTitle(layout, getString(R.string.welcome_title))
-        addText(layout, getString(R.string.dashboard_subtitle))
+        val layout = createScrollLayout()
+
+        addTitle(layout, "Bem-vindo à SkillBridge AI!")
+        addText(layout, "Escolhe uma área para começar.")
 
         addButton(layout, "📚 ${label("learning_title")}") {
             navigateTo(Screen.LEARNING)
@@ -410,20 +566,36 @@ class MainActivity : Activity() {
             navigateTo(Screen.OPPORTUNITIES)
         }
 
+        addButton(layout, "💼 Emprego") {
+            navigateTo(Screen.EMPLOYMENT)
+        }
+
+        addButton(layout, "🎓 Bolsas de estudo") {
+            navigateTo(Screen.SCHOLARSHIPS)
+        }
+
+        addButton(layout, "📖 Formação") {
+            navigateTo(Screen.TRAINING)
+        }
+
+        addButton(layout, "🌐 Trabalho remoto") {
+            navigateTo(Screen.REMOTE_WORK)
+        }
+
         addButton(layout, "🤖 ${label("assistant_title")}") {
             navigateTo(Screen.ASSISTANT)
         }
 
-        addButton(layout, "⚙️ ${label("settings")}") {
-            navigateTo(Screen.SETTINGS)
+        addButton(layout, "🔐 A minha conta") {
+            navigateTo(Screen.ACCOUNT)
         }
 
         addBackButton(layout)
-        setContentView(layout)
     }
 
     private fun showLearning() {
         val layout = createScrollLayout()
+
         addTitle(layout, "📚 ${label("learning_title")}")
         addText(layout, label("select_course"))
 
@@ -465,13 +637,20 @@ class MainActivity : Activity() {
 
         if (selectedCourse == 0) {
             val total = programmingModules.sumOf { it.lessons.size }
-            addText(layout, "${label("course_progress")}: ${completedLessons.size}/$total")
+
+            addText(
+                layout,
+                "${label("course_progress")}: ${completedLessons.size}/$total"
+            )
 
             addButton(layout, "📚 ${label("modules")}") {
                 navigateTo(Screen.MODULE)
             }
         } else {
-            addText(layout, "Este curso será desenvolvido na próxima etapa.")
+            addText(
+                layout,
+                "O conteúdo deste curso será desenvolvido numa próxima etapa."
+            )
         }
 
         addBackButton(layout)
@@ -479,11 +658,12 @@ class MainActivity : Activity() {
 
     private fun showModule() {
         val layout = createScrollLayout()
+
         addTitle(layout, "📚 ${label("modules")}")
 
         programmingModules.forEachIndexed { index, module ->
-            val completed = module.lessons.count { lesson ->
-                completedLessons.contains("${index}_${module.lessons.indexOf(lesson)}")
+            val completed = module.lessons.countIndexed { lessonIndex, _ ->
+                completedLessons.contains("${index}_$lessonIndex")
             }
 
             addText(
@@ -493,6 +673,7 @@ class MainActivity : Activity() {
 
             addButton(layout, "Abrir módulo ${index + 1}") {
                 selectedModule = index
+                selectedLesson = 0
                 navigateTo(Screen.LESSON)
             }
         }
@@ -594,30 +775,170 @@ class MainActivity : Activity() {
         addBackButton(layout)
     }
 
-    private fun showArea(screen: Screen) {
-        val layout = createLayout()
+    private fun showOpportunities() {
+        val layout = createScrollLayout()
 
-        val title = when (screen) {
-            Screen.OPPORTUNITIES -> "🌍 ${label("opportunities_title")}"
-            else -> "🤖 ${label("assistant_title")}"
+        addTitle(layout, "🌍 Oportunidades")
+
+        addText(
+            layout,
+            "Descobre oportunidades de emprego, bolsas de estudo, formação e trabalho remoto em diferentes países."
+        )
+
+        addText(
+            layout,
+            "As oportunidades reais serão apresentadas com a organização responsável, os requisitos, os prazos e o endereço oficial de candidatura."
+        )
+
+        addText(
+            layout,
+            "A ligação a fontes verificadas e a atualização das oportunidades serão implementadas na próxima etapa."
+        )
+
+        addButton(layout, "💼 Emprego") {
+            navigateTo(Screen.EMPLOYMENT)
         }
 
-        addTitle(layout, title)
-        addText(layout, label("coming_soon"))
+        addButton(layout, "🎓 Bolsas de estudo") {
+            navigateTo(Screen.SCHOLARSHIPS)
+        }
+
+        addButton(layout, "📖 Formação") {
+            navigateTo(Screen.TRAINING)
+        }
+
+        addButton(layout, "🌐 Trabalho remoto") {
+            navigateTo(Screen.REMOTE_WORK)
+        }
+
         addBackButton(layout)
-        setContentView(layout)
+    }
+
+    private fun showCategory(title: String, description: String) {
+        val layout = createScrollLayout()
+
+        addTitle(layout, title)
+        addText(layout, description)
+
+        addText(
+            layout,
+            "Estamos a preparar esta área para apresentar oportunidades reais, com fontes oficiais e informações verificáveis."
+        )
+
+        addText(
+            layout,
+            "Ainda não existem anúncios publicados nesta secção."
+        )
+
+        addBackButton(layout)
+    }
+
+    private fun showAssistant() {
+        val layout = createScrollLayout()
+
+        addTitle(layout, "🤖 Assistente AI")
+
+        addText(
+            layout,
+            "Um assistente inteligente para aprender, esclarecer dúvidas, traduzir textos, preparar currículos, treinar entrevistas e desenvolver ideias."
+        )
+
+        addText(
+            layout,
+            "O acesso à conversa com a inteligência artificial será reservado aos utilizadores com conta."
+        )
+
+        addButton(layout, "🔐 Iniciar sessão / Criar conta") {
+            navigateTo(Screen.ACCOUNT)
+        }
+
+        addText(
+            layout,
+            "A ligação ao serviço de inteligência artificial será implementada através de um servidor seguro."
+        )
+
+        addBackButton(layout)
+    }
+
+    private fun showAccount() {
+        val layout = createScrollLayout()
+
+        addTitle(layout, "🔐 A tua conta")
+
+        addText(
+            layout,
+            "Cria uma conta SkillBridge AI para gerir o teu perfil, guardar oportunidades e acompanhar as tuas candidaturas."
+        )
+
+        addText(
+            layout,
+            "O sistema de contas está em preparação. Ainda não é possível iniciar sessão ou criar uma conta nesta versão."
+        )
+
+        addText(
+            layout,
+            "Na implementação do sistema teremos:"
+        )
+
+        addText(
+            layout,
+            "• Criar conta\n• Iniciar sessão\n• Recuperar palavra-passe\n• Recuperar acesso por e-mail ou telemóvel\n• Perfil pessoal\n• Segurança da conta"
+        )
+
+        addBackButton(layout)
+    }
+
+    private fun showAbout() {
+        val layout = createScrollLayout()
+
+        addTitle(layout, "Sobre a SkillBridge AI")
+
+        addText(
+            layout,
+            "A SkillBridge AI pretende ligar pessoas a conhecimento, competências e oportunidades."
+        )
+
+        addText(
+            layout,
+            "A plataforma está a ser desenvolvida para um público internacional, com áreas de aprendizagem, emprego, bolsas de estudo, formação, trabalho remoto e inteligência artificial."
+        )
+
+        addBackButton(layout)
+    }
+
+    private fun showContact() {
+        val layout = createScrollLayout()
+
+        addTitle(layout, "Contacto")
+
+        addText(
+            layout,
+            "Estamos a preparar os canais oficiais de contacto e apoio ao utilizador da SkillBridge AI."
+        )
+
+        addText(
+            layout,
+            "Os contactos serão apresentados aqui quando estiverem configurados."
+        )
+
+        addBackButton(layout)
     }
 
     private fun showSettings() {
-        val layout = createLayout()
+        val layout = createScrollLayout()
+
         addTitle(layout, "⚙️ ${label("settings")}")
 
         addButton(layout, "🌐 ${label("choose_language")}") {
             showLanguageDialog()
         }
 
+        addText(
+            layout,
+            "Podes escolher o idioma manualmente ou utilizar o idioma do teu telemóvel."
+        )
+
         addBackButton(layout)
-        setContentView(layout)
     }
 
     private fun showLanguageDialog() {
