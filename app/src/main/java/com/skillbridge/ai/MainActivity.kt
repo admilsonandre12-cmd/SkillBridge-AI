@@ -3,18 +3,40 @@ package com.skillbridge.ai
 
 import android.app.Activity
 import android.os.Bundle
+import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.content.res.ColorStateList
+import android.app.AlertDialog
+import java.util.Locale
 
 class MainActivity : Activity() {
 
     private val azulEscuro = Color.rgb(11, 27, 51)
     private val azul = Color.rgb(35, 115, 220)
     private val branco = Color.WHITE
+
+    override fun attachBaseContext(base: Context) {
+        val prefs = base.getSharedPreferences("SkillBridgeSettings", Context.MODE_PRIVATE)
+        val language = prefs.getString("app_language", "") ?: ""
+
+        val context = if (language.isEmpty()) {
+            base
+        } else {
+            val locale = Locale.forLanguageTag(language)
+            Locale.setDefault(locale)
+            val config = Configuration(base.resources.configuration)
+            config.setLocale(locale)
+            config.setLayoutDirection(locale)
+            base.createConfigurationContext(config)
+        }
+
+        super.attachBaseContext(context)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +55,47 @@ class MainActivity : Activity() {
             backgroundTintList = ColorStateList.valueOf(azul)
             setOnClickListener { acao() }
         }
+    }
+
+    private fun showLanguageDialog() {
+        val languages = arrayOf(
+            "Automático (idioma do telemóvel)",
+            "🇵🇹 Português",
+            "🇧🇷 Português (Brasil)",
+            "🇬🇧 English",
+            "🇪🇸 Español",
+            "🇫🇷 Français",
+            "🇩🇪 Deutsch",
+            "🇸🇦 العربية",
+            "🇨🇳 中文"
+        )
+
+        val codes = arrayOf(
+            "",
+            "pt",
+            "pt-BR",
+            "en",
+            "es",
+            "fr",
+            "de",
+            "ar",
+            "zh-CN"
+        )
+
+        AlertDialog.Builder(this)
+            .setTitle("🌐 Idioma / Language")
+            .setItems(languages) { _, which ->
+                getSharedPreferences(
+                    "SkillBridgeSettings",
+                    MODE_PRIVATE
+                ).edit()
+                    .putString("app_language", codes[which])
+                    .apply()
+
+                recreate()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun showHome() {
@@ -65,14 +128,17 @@ class MainActivity : Activity() {
             setPadding(0, dp(24), 0, dp(32))
         }
 
-        val button = criarBotao(getString(R.string.start_button)) {
-            showDashboard()
-        }
-
         layout.addView(icon)
         layout.addView(title)
         layout.addView(subtitle)
-        layout.addView(button)
+
+        layout.addView(criarBotao(getString(R.string.start_button)) {
+            showDashboard()
+        })
+
+        layout.addView(criarBotao("🌐 Idioma / Language") {
+            showLanguageDialog()
+        })
 
         setContentView(layout)
     }
@@ -129,11 +195,13 @@ class MainActivity : Activity() {
             layout.addView(card, params)
         }
 
-        val backButton = criarBotao(getString(R.string.back_button)) {
-            showHome()
-        }
+        layout.addView(criarBotao("🌐 Idioma / Language") {
+            showLanguageDialog()
+        })
 
-        layout.addView(backButton)
+        layout.addView(criarBotao(getString(R.string.back_button)) {
+            showHome()
+        })
 
         setContentView(layout)
     }
