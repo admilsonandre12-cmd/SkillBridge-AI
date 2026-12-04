@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
@@ -13,7 +14,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
-import android.widget.ColorStateList
 import java.util.Locale
 
 class MainActivity : Activity() {
@@ -662,7 +662,7 @@ class MainActivity : Activity() {
         addTitle(layout, "📚 ${label("modules")}")
 
         programmingModules.forEachIndexed { index, module ->
-            val completed = module.lessons.countIndexed { lessonIndex, _ ->
+            val completed = module.lessons.indices.count { lessonIndex ->
                 completedLessons.contains("${index}_$lessonIndex")
             }
 
@@ -978,3 +978,6 @@ class MainActivity : Activity() {
         goBack()
     }
 }
+
+
+        
