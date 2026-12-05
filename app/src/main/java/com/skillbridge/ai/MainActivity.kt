@@ -218,7 +218,14 @@ class MainActivity : ComponentActivity() {
             )
         }
 
-        renderScreen()
+        if (
+    getSharedPreferences("SkillBridgeSettings", MODE_PRIVATE)
+        .getBoolean("welcome_completed", false)
+) {
+    renderScreen()
+} else {
+    showWelcomeScreen()
+        }
 
         lifecycleScope.launch {
             try {
@@ -525,7 +532,49 @@ class MainActivity : ComponentActivity() {
             Screen.CONTACT -> showContact()
         }
     }
+private fun showWelcomeScreen() {
+    val layout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(dp(28), dp(24), dp(28), dp(24))
+        setBackgroundColor(azulEscuro)
+    }
 
+    val title = TextView(this).apply {
+        text = "SkillBridge AI"
+        textSize = 30f
+        setTextColor(branco)
+        gravity = Gravity.CENTER
+        setTypeface(null, android.graphics.Typeface.BOLD)
+    }
+    layout.addView(title)
+
+    val subtitle = TextView(this).apply {
+        text = "Aprende competências. Descobre oportunidades. Constrói o teu futuro."
+        textSize = 17f
+        setTextColor(branco)
+        gravity = Gravity.CENTER
+        setPadding(0, dp(18), 0, dp(28))
+    }
+    layout.addView(subtitle)
+
+    addButton(layout, "Começar") {
+        getSharedPreferences("SkillBridgeSettings", MODE_PRIVATE)
+            .edit()
+            .putBoolean("welcome_completed", true)
+            .apply()
+
+        currentScreen = Screen.HOME
+        navigationStack.clear()
+        renderScreen()
+    }
+
+    addButton(layout, "Idioma") {
+        showLanguageDialog()
+    }
+
+    setContentView(layout)
+}
     private fun showHome() {
         val layout = createScrollLayout()
 
