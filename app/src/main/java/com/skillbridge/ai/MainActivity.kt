@@ -643,64 +643,151 @@ private fun showWelcomeScreen() {
 
     setContentView(layout)
 }
-    private fun showHome() {
-        val layout = createScrollLayout()
+    
+private fun showHome() {
+    val layout = createScrollLayout()
 
-        addTitle(layout, "O teu futuro começa aqui.")
+    addTitle(layout, "O teu futuro começa aqui.")
 
-        addText(
-            layout,
-            "Aprende competências, descobre oportunidades e utiliza a inteligência artificial para construir o teu futuro.",
-            18f
-        )
-
-        addButton(layout, "🚀 Explorar a plataforma") {
-            navigateTo(Screen.DASHBOARD)
-        }
-
-        addButton(layout, "🔐 Iniciar sessão / Criar conta") {
-            navigateTo(Screen.ACCOUNT)
-        }
-
-        addText(layout, "DESCOBRE O QUE PODES ALCANÇAR", 14f)
-
-        addButton(layout, "📚 Aprendizagem") {
-            navigateTo(Screen.LEARNING)
-        }
-
-        addButton(layout, "🌍 Oportunidades") {
-            navigateTo(Screen.OPPORTUNITIES)
-        }
-
-        addButton(layout, "💼 Emprego") {
-            navigateTo(Screen.EMPLOYMENT)
-        }
-
-        addButton(layout, "🎓 Bolsas de estudo") {
-            navigateTo(Screen.SCHOLARSHIPS)
-        }
-
-        addButton(layout, "📖 Formação") {
-            navigateTo(Screen.TRAINING)
-        }
-
-        addButton(layout, "🌐 Trabalho remoto") {
-            navigateTo(Screen.REMOTE_WORK)
-        }
-
-        addButton(layout, "🤖 Assistente AI") {
-            navigateTo(Screen.ASSISTANT)
-        }
-
-        addText(
-            layout,
-            "Explora gratuitamente as áreas públicas. Algumas funcionalidades, como candidaturas e serviços pessoais, exigirão uma conta."
-        )
-
-        addButton(layout, "🌐 Alterar idioma") {
-            navigateTo(Screen.SETTINGS)
-        }
+    val intro = TextView(this).apply {
+        text = "Aprende competências, descobre oportunidades e utiliza a inteligência artificial para construir o teu futuro."
+        textSize = 17f
+        setTextColor(Color.rgb(38, 52, 73))
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(8), dp(12), dp(20))
     }
+    layout.addView(intro)
+
+    addButton(layout, "🚀 Explorar a plataforma") {
+        navigateTo(Screen.DASHBOARD)
+    }
+
+    addButton(layout, "🔐 Iniciar sessão / Criar conta") {
+        navigateTo(Screen.ACCOUNT)
+    }
+
+    val sectionTitle = TextView(this).apply {
+        text = "DESCOBRE O QUE PODES ALCANÇAR"
+        textSize = 15f
+        setTextColor(Color.rgb(16, 43, 80))
+        setTypeface(null, android.graphics.Typeface.BOLD)
+        setPadding(dp(8), dp(24), dp(8), dp(14))
+    }
+    layout.addView(sectionTitle)
+
+    fun addHomeCard(
+        icon: String,
+        title: String,
+        description: String,
+        buttonText: String,
+        screen: Screen
+    ) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(18))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(225, 233, 244))
+            }
+            elevation = dp(3).toFloat()
+        }
+
+        val heading = TextView(this).apply {
+            text = "$icon  $title"
+            textSize = 19f
+            setTextColor(Color.rgb(16, 43, 80))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, 0, 0, dp(8))
+        }
+        card.addView(heading)
+
+        val detail = TextView(this).apply {
+            text = description
+            textSize = 14f
+            setTextColor(Color.rgb(85, 101, 122))
+            setPadding(0, 0, 0, dp(12))
+        }
+        card.addView(detail)
+
+        card.addView(criarBotao(buttonText) {
+            navigateTo(screen)
+        })
+
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.bottomMargin = dp(14)
+        layout.addView(card, params)
+    }
+
+    addHomeCard(
+        "📚",
+        "Aprendizagem",
+        "Desenvolve competências e aprende ao teu ritmo.",
+        "Explorar aprendizagem",
+        Screen.LEARNING
+    )
+
+    addHomeCard(
+        "🌍",
+        "Oportunidades",
+        "Descobre oportunidades nacionais e internacionais.",
+        "Ver oportunidades",
+        Screen.OPPORTUNITIES
+    )
+
+    addHomeCard(
+        "💼",
+        "Emprego",
+        "Encontra oportunidades profissionais.",
+        "Explorar emprego",
+        Screen.EMPLOYMENT
+    )
+
+    addHomeCard(
+        "🎓",
+        "Bolsas de estudo",
+        "Descobre bolsas e possibilidades de financiamento.",
+        "Ver bolsas",
+        Screen.SCHOLARSHIPS
+    )
+
+    addHomeCard(
+        "📖",
+        "Formação",
+        "Encontra formações para desenvolver o teu potencial.",
+        "Ver formações",
+        Screen.TRAINING
+    )
+
+    addHomeCard(
+        "🌐",
+        "Trabalho remoto",
+        "Explora oportunidades de trabalho à distância.",
+        "Ver trabalho remoto",
+        Screen.REMOTE_WORK
+    )
+
+    addHomeCard(
+        "🤖",
+        "Assistente AI",
+        "Recebe orientação inteligente para os teus objectivos.",
+        "Conversar com AI",
+        Screen.ASSISTANT
+    )
+
+    addText(
+        layout,
+        "Explora gratuitamente as áreas públicas. Algumas funcionalidades, como candidaturas e serviços pessoais, exigirão uma conta."
+    )
+
+    addButton(layout, "🌐 Alterar idioma") {
+        navigateTo(Screen.SETTINGS)
+    }
+}
+
 
     private fun showDashboard() {
         val layout = createScrollLayout()
