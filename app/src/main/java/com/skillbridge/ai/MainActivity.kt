@@ -1470,59 +1470,101 @@ private fun showLoginDialog() {
         dialog.show()
     }
 
-    private fun showChangePasswordDialog() {
-        val password = createAuthField(
-            "Nova palavra-passe",
-            true
-        )
+    
+private fun showChangePasswordDialog() {
+    val password = createAuthField(
+        "Nova palavra-passe",
+        true
+    )
 
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(12), dp(24), dp(8))
-            addView(password)
+    var passwordVisible = false
+
+    password.transformationMethod =
+        android.text.method.PasswordTransformationMethod.getInstance()
+
+    val passwordRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    password.layoutParams = LinearLayout.LayoutParams(
+        0,
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        1f
+    )
+
+    val eyeButton = TextView(this).apply {
+        text = "👁️"
+        textSize = 23f
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+
+        setOnClickListener {
+            passwordVisible = !passwordVisible
+
+            password.transformationMethod =
+                if (passwordVisible) {
+                    android.text.method.HideReturnsTransformationMethod.getInstance()
+                } else {
+                    android.text.method.PasswordTransformationMethod.getInstance()
+                }
+
+            password.setSelection(password.text.length)
+            text = if (passwordVisible) "🙈" else "👁️"
         }
+    }
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Definir nova palavra-passe")
-            .setView(form)
-            .setPositiveButton("Guardar", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
+    passwordRow.addView(password)
+    passwordRow.addView(eyeButton)
 
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-                    val pass = password.text.toString()
+    val form = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(24), dp(12), dp(24), dp(8))
+        addView(passwordRow)
+    }
 
-                    if (pass.length < 6) {
-                        showAuthMessage(
-                            "A palavra-passe deve ter pelo menos 6 caracteres."
-                        )
-                        return@setOnClickListener
-                    }
+    val dialog = AlertDialog.Builder(this)
+        .setTitle("Definir nova palavra-passe")
+        .setView(form)
+        .setPositiveButton("Guardar", null)
+        .setNegativeButton("Cancelar", null)
+        .create()
 
-                    lifecycleScope.launch {
-                        try {
-                            supabase.auth.updateUser {
-                                this.password = pass
-                            }
+    dialog.setOnShowListener {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+                val pass = password.text.toString()
 
-                            dialog.dismiss()
+                if (pass.length < 6) {
+                    showAuthMessage(
+                        "A palavra-passe deve ter pelo menos 6 caracteres."
+                    )
+                    return@setOnClickListener
+                }
 
-                            showAuthMessage(
-                                "A palavra-passe foi actualizada."
-                            )
-                        } catch (e: Exception) {
-                            showAuthMessage(
-                                "Não foi possível actualizar a palavra-passe: ${e.message}"
-                            )
+                lifecycleScope.launch {
+                    try {
+                        supabase.auth.updateUser {
+                            this.password = pass
                         }
+
+                        dialog.dismiss()
+
+                        showAuthMessage(
+                            "A palavra-passe foi actualizada."
+                        )
+                    } catch (e: Exception) {
+                        showAuthMessage(
+                            "Não foi possível actualizar a palavra-passe: ${e.message}"
+                        )
                     }
                 }
-        }
-
-        dialog.show()
+            }
     }
+
+    dialog.show()
+}
+
 
     private fun showAbout() {
         val layout = createScrollLayout()
