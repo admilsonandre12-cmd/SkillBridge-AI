@@ -299,15 +299,69 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun criarBotao(texto: String, acao: () -> Unit): Button {
-        return Button(this).apply {
-            text = texto
-            textSize = 15f
-            setTextColor(branco)
-            backgroundTintList = ColorStateList.valueOf(azul)
-            setOnClickListener { acao() }
-        }
+    
+private fun criarBotao(texto: String, acao: () -> Unit): Button {
+    val corBotao = when {
+        texto.contains("Explorar", ignoreCase = true) ->
+            Color.rgb(36, 99, 235)
+
+        texto.contains("sessão", ignoreCase = true) ||
+        texto.contains("conta", ignoreCase = true) ->
+            Color.rgb(16, 43, 80)
+
+        texto.contains("Aprendizagem", ignoreCase = true) ->
+            Color.rgb(54, 163, 247)
+
+        texto.contains("Oportunidades", ignoreCase = true) ->
+            Color.rgb(22, 160, 133)
+
+        texto.contains("Emprego", ignoreCase = true) ->
+            Color.rgb(38, 119, 190)
+
+        texto.contains("Bolsas", ignoreCase = true) ->
+            Color.rgb(244, 183, 64)
+
+        texto.contains("Formação", ignoreCase = true) ->
+            Color.rgb(119, 86, 190)
+
+        texto.contains("remoto", ignoreCase = true) ->
+            Color.rgb(35, 155, 180)
+
+        texto.contains("Assistente", ignoreCase = true) ->
+            Color.rgb(112, 82, 210)
+
+        texto.contains("idioma", ignoreCase = true) ->
+            Color.rgb(90, 110, 135)
+
+        else -> Color.rgb(36, 99, 235)
     }
+
+    return Button(this).apply {
+        text = texto
+        textSize = 15f
+        isAllCaps = false
+
+        setTextColor(
+            if (texto.contains("Bolsas", ignoreCase = true)) {
+                Color.rgb(16, 43, 80)
+            } else {
+                Color.WHITE
+            }
+        )
+
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(corBotao)
+            cornerRadius = dp(14).toFloat()
+        }
+
+        setPadding(dp(18), dp(12), dp(18), dp(12))
+        minHeight = dp(54)
+        elevation = dp(4).toFloat()
+
+        setOnClickListener { acao() }
+    }
+}
+
 
     private fun label(key: String): String {
         val tag = resources.configuration.locales[0].toLanguageTag()
@@ -356,17 +410,19 @@ class MainActivity : ComponentActivity() {
         return translations[key]?.get(index) ?: key
     }
 
-    private fun createLayout(): LinearLayout {
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(12), dp(20), dp(24))
-            setBackgroundColor(azulEscuro)
-        }
-
-        addMenuBar(layout)
-        return layout
+    
+private fun createLayout(): LinearLayout {
+    val layout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        setPadding(dp(20), dp(12), dp(20), dp(24))
+        setBackgroundColor(Color.rgb(243, 246, 251))
     }
+
+    addMenuBar(layout)
+    return layout
+}
+
 
     private fun createScrollLayout(): LinearLayout {
         val content = createLayout()
@@ -376,45 +432,52 @@ class MainActivity : ComponentActivity() {
         return content
     }
 
-    private fun addMenuBar(layout: LinearLayout) {
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+    
+private fun addMenuBar(layout: LinearLayout) {
+    val bar = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(14), dp(6), dp(10), dp(6))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(16).toFloat()
         }
-
-        val brand = TextView(this).apply {
-            text = "✦ SkillBridge AI"
-            textSize = 18f
-            setTextColor(branco)
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-
-        val menuButton = criarBotao("☰ Menu") {
-            showMainMenu()
-        }
-
-        bar.addView(brand, LinearLayout.LayoutParams(0, dp(52), 1f))
-        bar.addView(menuButton)
-
-        layout.addView(
-            bar,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-
-        val divider = View(this).apply {
-            setBackgroundColor(Color.rgb(48, 69, 96))
-        }
-
-        val dividerParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(1)
-        )
-        dividerParams.bottomMargin = dp(20)
-        layout.addView(divider, dividerParams)
+        elevation = dp(3).toFloat()
     }
+
+    val brand = TextView(this).apply {
+        text = "✦ SkillBridge AI"
+        textSize = 19f
+        setTextColor(Color.rgb(16, 43, 80))
+        setTypeface(null, android.graphics.Typeface.BOLD)
+    }
+
+    val menuButton = criarBotao("☰ Menu") {
+        showMainMenu()
+    }
+
+    bar.addView(brand, LinearLayout.LayoutParams(0, dp(52), 1f))
+    bar.addView(menuButton)
+
+    val barParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+    barParams.bottomMargin = dp(16)
+    layout.addView(bar, barParams)
+
+    val divider = View(this).apply {
+        setBackgroundColor(Color.rgb(220, 229, 241))
+    }
+
+    val dividerParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        dp(1)
+    )
+    dividerParams.bottomMargin = dp(20)
+    layout.addView(divider, dividerParams)
+}
+
 
     private fun showMainMenu() {
         val options = arrayOf(
@@ -456,28 +519,33 @@ class MainActivity : ComponentActivity() {
             .show()
     }
 
-    private fun addTitle(layout: LinearLayout, text: String) {
-        val title = TextView(this).apply {
-            this.text = text
-            textSize = 25f
-            setTextColor(branco)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, dp(18))
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-        layout.addView(title)
+    
+private fun addTitle(layout: LinearLayout, text: String) {
+    val title = TextView(this).apply {
+        this.text = text
+        textSize = 26f
+        setTextColor(Color.rgb(16, 43, 80))
+        gravity = Gravity.CENTER
+        setPadding(dp(8), dp(14), dp(8), dp(20))
+        setTypeface(null, android.graphics.Typeface.BOLD)
     }
+    layout.addView(title)
+}
 
-    private fun addText(layout: LinearLayout, text: String, size: Float = 17f) {
-        val view = TextView(this).apply {
-            this.text = text
-            textSize = size
-            setTextColor(cinzento)
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(14))
-        }
-        layout.addView(view)
+
+    
+private fun addText(layout: LinearLayout, text: String, size: Float = 17f) {
+    val view = TextView(this).apply {
+        this.text = text
+        textSize = size
+        setTextColor(Color.rgb(38, 52, 73))
+        gravity = Gravity.CENTER
+        setPadding(dp(10), dp(10), dp(10), dp(16))
+        setLineSpacing(dp(3).toFloat(), 1f)
     }
+    layout.addView(view)
+}
+
 
     private fun addButton(
         layout: LinearLayout,
