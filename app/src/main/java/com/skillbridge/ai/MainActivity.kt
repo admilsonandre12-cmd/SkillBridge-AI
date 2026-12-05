@@ -1199,7 +1199,7 @@ class MainActivity : ComponentActivity() {
                     lifecycleScope.launch {
                         try {
                             supabase.auth.updateUser {
-                                password = pass
+                                this.password = pass
                             }
 
                             dialog.dismiss()
