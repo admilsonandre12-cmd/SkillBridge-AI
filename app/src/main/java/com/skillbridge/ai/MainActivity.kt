@@ -193,76 +193,110 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    super.onCreate(savedInstanceState)
 
-        // Processa uma ligação de confirmação ou recuperação do Supabase.
-        supabase.handleDeeplinks(intent)
+    val isRecoveryLink =
+        intent.data?.scheme == "skillbridge" &&
+        intent.data?.host == "auth-callback" &&
+        getSharedPreferences(
+            "SkillBridgeSettings",
+            MODE_PRIVATE
+        ).getBoolean("password_recovery_pending", false)
 
-        if (savedInstanceState != null) {
-            currentScreen = Screen.valueOf(
-                savedInstanceState.getString("screen", "HOME")!!
-            )
+    // Processa a ligação recebida do Supabase.
+    supabase.handleDeeplinks(intent)
 
-            val savedStack = savedInstanceState.getStringArrayList("stack")
-            if (savedStack != null) {
-                navigationStack.addAll(savedStack.map { Screen.valueOf(it) })
-            }
+    if (savedInstanceState != null) {
+        currentScreen = Screen.valueOf(
+            savedInstanceState.getString("screen", "HOME")!!
+        )
 
-            selectedCourse = savedInstanceState.getInt("course", 0)
-            selectedModule = savedInstanceState.getInt("module", 0)
-            selectedLesson = savedInstanceState.getInt("lesson", 0)
-            score = savedInstanceState.getInt("score", 0)
-
-            completedLessons.addAll(
-                savedInstanceState.getStringArrayList("completed") ?: arrayListOf()
-            )
+        val savedStack = savedInstanceState.getStringArrayList("stack")
+        if (savedStack != null) {
+            navigationStack.addAll(savedStack.map { Screen.valueOf(it) })
         }
 
-        if (
-    getSharedPreferences("SkillBridgeSettings", MODE_PRIVATE)
-        .getBoolean("welcome_completed", false)
-) {
-    renderScreen()
-} else {
-    showWelcomeScreen()
+        selectedCourse = savedInstanceState.getInt("course", 0)
+        selectedModule = savedInstanceState.getInt("module", 0)
+        selectedLesson = savedInstanceState.getInt("lesson", 0)
+        score = savedInstanceState.getInt("score", 0)
+
+        completedLessons.addAll(
+            savedInstanceState.getStringArrayList("completed") ?: arrayListOf()
+        )
+    }
+
+    if (
+        getSharedPreferences("SkillBridgeSettings", MODE_PRIVATE)
+            .getBoolean("welcome_completed", false)
+    ) {
+        renderScreen()
+    } else {
+        showWelcomeScreen()
+    }
+
+    lifecycleScope.launch {
+        try {
+            isAuthenticated =
+                supabase.auth.currentSessionOrNull() != null
+        } catch (_: Exception) {
+            isAuthenticated = false
         }
 
-        lifecycleScope.launch {
-            try {
-                isAuthenticated =
-                    supabase.auth.currentSessionOrNull() != null
-            } catch (_: Exception) {
-                isAuthenticated = false
-            }
+        authReady = true
 
-            authReady = true
+        if (isRecoveryLink && isAuthenticated) {
+            getSharedPreferences(
+                "SkillBridgeSettings",
+                MODE_PRIVATE
+            ).edit()
+                .putBoolean("password_recovery_pending", false)
+                .apply()
 
-            if (currentScreen == Screen.ACCOUNT) {
-                renderScreen()
-            }
+            showChangePasswordDialog()
+        } else if (currentScreen == Screen.ACCOUNT) {
+            renderScreen()
         }
+    }
     }
 
     override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
+    super.onNewIntent(intent)
+    setIntent(intent)
 
-        supabase.handleDeeplinks(intent)
+    val isRecoveryLink =
+        intent.data?.scheme == "skillbridge" &&
+        intent.data?.host == "auth-callback" &&
+        getSharedPreferences(
+            "SkillBridgeSettings",
+            MODE_PRIVATE
+        ).getBoolean("password_recovery_pending", false)
 
-        lifecycleScope.launch {
-            try {
-                isAuthenticated =
-                    supabase.auth.currentSessionOrNull() != null
-            } catch (_: Exception) {
-                isAuthenticated = false
-            }
+    supabase.handleDeeplinks(intent)
 
-            authReady = true
-
-            if (currentScreen == Screen.ACCOUNT) {
-                renderScreen()
-            }
+    lifecycleScope.launch {
+        try {
+            isAuthenticated =
+                supabase.auth.currentSessionOrNull() != null
+        } catch (_: Exception) {
+            isAuthenticated = false
         }
+
+        authReady = true
+
+        if (isRecoveryLink && isAuthenticated) {
+            getSharedPreferences(
+                "SkillBridgeSettings",
+                MODE_PRIVATE
+            ).edit()
+                .putBoolean("password_recovery_pending", false)
+                .apply()
+
+            showChangePasswordDialog()
+        } else if (currentScreen == Screen.ACCOUNT) {
+            renderScreen()
+        }
+    }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1415,60 +1449,72 @@ private fun showLoginDialog() {
 }
 
 
-    private fun showRecoveryDialog() {
-        val email = createAuthField("O teu endereço de e-mail")
+    
+private fun showRecoveryDialog() {
+    val email = createAuthField("O teu endereço de e-mail")
 
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(12), dp(24), dp(8))
-            addView(email)
-        }
+    val form = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(24), dp(12), dp(24), dp(8))
+        addView(email)
+    }
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Recuperar palavra-passe")
-            .setMessage(
-                "Vamos enviar uma ligação de recuperação para o teu e-mail."
-            )
-            .setView(form)
-            .setPositiveButton("Enviar", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
+    val dialog = AlertDialog.Builder(this)
+        .setTitle("Recuperar palavra-passe")
+        .setMessage(
+            "Vamos enviar uma ligação de recuperação para o teu e-mail."
+        )
+        .setView(form)
+        .setPositiveButton("Enviar", null)
+        .setNegativeButton("Cancelar", null)
+        .create()
 
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-                    val mail = email.text.toString().trim()
+    dialog.setOnShowListener {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+                val mail = email.text.toString().trim()
 
-                    if (mail.isEmpty()) {
-                        showAuthMessage(
-                            "Introduz o teu endereço de e-mail."
+                if (mail.isEmpty()) {
+                    showAuthMessage(
+                        "Introduz o teu endereço de e-mail."
+                    )
+                    return@setOnClickListener
+                }
+
+                lifecycleScope.launch {
+                    try {
+                        supabase.auth.resetPasswordForEmail(
+                            email = mail,
+                            redirectUrl = authRedirectUrl
                         )
-                        return@setOnClickListener
-                    }
 
-                    lifecycleScope.launch {
-                        try {
-                            supabase.auth.resetPasswordForEmail(
-                                email = mail,
-                                redirectUrl = authRedirectUrl
+                        getSharedPreferences(
+                            "SkillBridgeSettings",
+                            MODE_PRIVATE
+                        ).edit()
+                            .putBoolean(
+                                "password_recovery_pending",
+                                true
                             )
+                            .apply()
 
-                            dialog.dismiss()
+                        dialog.dismiss()
 
-                            showAuthMessage(
-                                "Se o endereço estiver registado, receberás uma ligação para recuperar o acesso."
-                            )
-                        } catch (e: Exception) {
-                            showAuthMessage(
-                                "Não foi possível enviar o pedido: ${e.message}"
-                            )
-                        }
+                        showAuthMessage(
+                            "Se o endereço estiver registado, receberás uma ligação para recuperar o acesso."
+                        )
+                    } catch (e: Exception) {
+                        showAuthMessage(
+                            "Não foi possível enviar o pedido: ${e.message}"
+                        )
                     }
                 }
-        }
-
-        dialog.show()
+            }
     }
+
+    dialog.show()
+}
+
 
     
 private fun showChangePasswordDialog() {
