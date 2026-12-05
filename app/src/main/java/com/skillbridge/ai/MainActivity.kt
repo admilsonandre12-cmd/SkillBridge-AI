@@ -1198,138 +1198,222 @@ private fun showHome() {
             .show()
     }
 
-    private fun showRegisterDialog() {
-        val firstName = createAuthField("Primeiro nome")
-        val lastName = createAuthField("Último nome")
-        val email = createAuthField("E-mail")
-        val password = createAuthField("Palavra-passe", true)
+    
+private fun showRegisterDialog() {
+    val firstName = createAuthField("Primeiro nome")
+    val lastName = createAuthField("Último nome")
+    val email = createAuthField("E-mail")
+    val password = createAuthField("Palavra-passe", true)
 
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(12), dp(24), dp(8))
-            addView(firstName)
-            addView(lastName)
-            addView(email)
-            addView(password)
-        }
+    var passwordVisible = false
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Criar conta")
-            .setView(form)
-            .setPositiveButton("Criar conta", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
+    password.transformationMethod =
+        android.text.method.PasswordTransformationMethod.getInstance()
 
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-                    val first = firstName.text.toString().trim()
-                    val last = lastName.text.toString().trim()
-                    val mail = email.text.toString().trim()
-                    val pass = password.text.toString()
-
-                    if (first.isEmpty() || last.isEmpty() ||
-                        mail.isEmpty() || pass.isEmpty()
-                    ) {
-                        showAuthMessage("Preenche todos os campos.")
-                        return@setOnClickListener
-                    }
-
-                    if (pass.length < 6) {
-                        showAuthMessage(
-                            "A palavra-passe deve ter pelo menos 6 caracteres."
-                        )
-                        return@setOnClickListener
-                    }
-
-                    lifecycleScope.launch {
-                        try {
-                            supabase.auth.signUpWith(
-                                Email,
-                                redirectUrl = authRedirectUrl
-                            ) {
-                                this.email = mail
-                                this.password = pass
-                                data = buildJsonObject {
-                                    put("first_name", first)
-                                    put("last_name", last)
-                                }
-                            }
-
-                            dialog.dismiss()
-
-                            showAuthMessage(
-                                "A conta foi criada. Verifica a tua caixa de e-mail e confirma o endereço antes de iniciares sessão."
-                            )
-                        } catch (e: Exception) {
-                            showAuthMessage(
-                                "Não foi possível criar a conta: ${e.message}"
-                            )
-                        }
-                    }
-                }
-        }
-
-        dialog.show()
+    val passwordRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
     }
 
-    private fun showLoginDialog() {
-        val email = createAuthField("E-mail")
-        val password = createAuthField("Palavra-passe", true)
+    password.layoutParams = LinearLayout.LayoutParams(
+        0,
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        1f
+    )
 
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(12), dp(24), dp(8))
-            addView(email)
-            addView(password)
+    val eyeButton = TextView(this).apply {
+        text = "👁️"
+        textSize = 23f
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+
+        setOnClickListener {
+            passwordVisible = !passwordVisible
+
+            password.transformationMethod =
+                if (passwordVisible) {
+                    android.text.method.HideReturnsTransformationMethod.getInstance()
+                } else {
+                    android.text.method.PasswordTransformationMethod.getInstance()
+                }
+
+            password.setSelection(password.text.length)
+            text = if (passwordVisible) "🙈" else "👁️"
         }
+    }
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Iniciar sessão")
-            .setView(form)
-            .setPositiveButton("Entrar", null)
-            .setNegativeButton("Cancelar", null)
-            .create()
+    passwordRow.addView(password)
+    passwordRow.addView(eyeButton)
 
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-                    val mail = email.text.toString().trim()
-                    val pass = password.text.toString()
+    val form = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(24), dp(12), dp(24), dp(8))
+        addView(firstName)
+        addView(lastName)
+        addView(email)
+        addView(passwordRow)
+    }
 
-                    if (mail.isEmpty() || pass.isEmpty()) {
-                        showAuthMessage(
-                            "Preenche o e-mail e a palavra-passe."
-                        )
-                        return@setOnClickListener
-                    }
+    val dialog = AlertDialog.Builder(this)
+        .setTitle("Criar conta")
+        .setView(form)
+        .setPositiveButton("Criar conta", null)
+        .setNegativeButton("Cancelar", null)
+        .create()
 
-                    lifecycleScope.launch {
-                        try {
-                            supabase.auth.signInWith(Email) {
-                                this.email = mail
-                                this.password = pass
+    dialog.setOnShowListener {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+                val first = firstName.text.toString().trim()
+                val last = lastName.text.toString().trim()
+                val mail = email.text.toString().trim()
+                val pass = password.text.toString()
+
+                if (first.isEmpty() || last.isEmpty() ||
+                    mail.isEmpty() || pass.isEmpty()
+                ) {
+                    showAuthMessage("Preenche todos os campos.")
+                    return@setOnClickListener
+                }
+
+                if (pass.length < 6) {
+                    showAuthMessage(
+                        "A palavra-passe deve ter pelo menos 6 caracteres."
+                    )
+                    return@setOnClickListener
+                }
+
+                lifecycleScope.launch {
+                    try {
+                        supabase.auth.signUpWith(
+                            Email,
+                            redirectUrl = authRedirectUrl
+                        ) {
+                            this.email = mail
+                            this.password = pass
+                            data = buildJsonObject {
+                                put("first_name", first)
+                                put("last_name", last)
                             }
-
-                            isAuthenticated = true
-                            authReady = true
-                            dialog.dismiss()
-                            renderScreen()
-
-                            showAuthMessage(
-                                "Sessão iniciada com sucesso."
-                            )
-                        } catch (e: Exception) {
-                            showAuthMessage(
-                                "Não foi possível iniciar sessão. Verifica os teus dados e a confirmação do e-mail.\n\n${e.message}"
-                            )
                         }
+
+                        dialog.dismiss()
+
+                        showAuthMessage(
+                            "A conta foi criada. Verifica a tua caixa de e-mail e confirma o endereço antes de iniciares sessão."
+                        )
+                    } catch (e: Exception) {
+                        showAuthMessage(
+                            "Não foi possível criar a conta: ${e.message}"
+                        )
                     }
                 }
-        }
-
-        dialog.show()
+            }
     }
+
+    dialog.show()
+}
+
+
+    
+private fun showLoginDialog() {
+    val email = createAuthField("E-mail")
+    val password = createAuthField("Palavra-passe", true)
+
+    var passwordVisible = false
+
+    password.transformationMethod =
+        android.text.method.PasswordTransformationMethod.getInstance()
+
+    val passwordRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    password.layoutParams = LinearLayout.LayoutParams(
+        0,
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        1f
+    )
+
+    val eyeButton = TextView(this).apply {
+        text = "👁️"
+        textSize = 23f
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(12), dp(12), dp(12))
+
+        setOnClickListener {
+            passwordVisible = !passwordVisible
+
+            password.transformationMethod =
+                if (passwordVisible) {
+                    android.text.method.HideReturnsTransformationMethod.getInstance()
+                } else {
+                    android.text.method.PasswordTransformationMethod.getInstance()
+                }
+
+            password.setSelection(password.text.length)
+            text = if (passwordVisible) "🙈" else "👁️"
+        }
+    }
+
+    passwordRow.addView(password)
+    passwordRow.addView(eyeButton)
+
+    val form = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(24), dp(12), dp(24), dp(8))
+        addView(email)
+        addView(passwordRow)
+    }
+
+    val dialog = AlertDialog.Builder(this)
+        .setTitle("Iniciar sessão")
+        .setView(form)
+        .setPositiveButton("Entrar", null)
+        .setNegativeButton("Cancelar", null)
+        .create()
+
+    dialog.setOnShowListener {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+                val mail = email.text.toString().trim()
+                val pass = password.text.toString()
+
+                if (mail.isEmpty() || pass.isEmpty()) {
+                    showAuthMessage(
+                        "Preenche o e-mail e a palavra-passe."
+                    )
+                    return@setOnClickListener
+                }
+
+                lifecycleScope.launch {
+                    try {
+                        supabase.auth.signInWith(Email) {
+                            this.email = mail
+                            this.password = pass
+                        }
+
+                        isAuthenticated = true
+                        authReady = true
+                        dialog.dismiss()
+                        renderScreen()
+
+                        showAuthMessage(
+                            "Sessão iniciada com sucesso."
+                        )
+                    } catch (e: Exception) {
+                        showAuthMessage(
+                            "Não foi possível iniciar sessão. Verifica os teus dados e a confirmação do e-mail.\n\n${e.message}"
+                        )
+                    }
+                }
+            }
+    }
+
+    dialog.show()
+}
+
 
     private fun showRecoveryDialog() {
         val email = createAuthField("O teu endereço de e-mail")
