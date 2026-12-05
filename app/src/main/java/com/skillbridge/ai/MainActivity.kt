@@ -5,16 +5,29 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
+import android.text.InputType
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import java.util.Locale
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.FlowType
+import io.github.jan.supabase.auth.handleDeeplinks
+import io.github.jan.supabase.auth.providers.Email
 
 class MainActivity : Activity() {
 
@@ -22,6 +35,21 @@ class MainActivity : Activity() {
     private val azul = Color.rgb(35, 115, 220)
     private val branco = Color.WHITE
     private val cinzento = Color.LTGRAY
+
+    private val supabase = createSupabaseClient(
+        supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
+        supabaseKey = "sb_publishable_Zd52Z6UfjVqCAFjtZHxFlQ_J5K_RV13"
+    ) {
+        install(Auth) {
+            host = "auth-callback"
+            scheme = "skillbridge"
+            flowType = FlowType.PKCE
+        }
+    }
+
+    private val authRedirectUrl = "skillbridge://auth-callback"
+    private var isAuthenticated = false
+    private var authReady = false
 
     private enum class Screen {
         HOME, DASHBOARD, LEARNING, COURSE,
@@ -58,16 +86,12 @@ class MainActivity : Activity() {
     )
 
     private val programmingModules = listOf(
-
         Module(
             "Módulo 1 — Introdução à programação",
             listOf(
                 Lesson(
                     "O que é programação?",
-                    "A programação é o processo de criar instruções que um computador consegue executar.\n\n" +
-                    "Essas instruções são escritas através de linguagens de programação.\n\n" +
-                    "A programação permite criar aplicações, sites, jogos e muitos outros sistemas.\n\n" +
-                    "Exemplo: uma aplicação de calculadora recebe números, realiza operações e apresenta resultados.",
+                    "A programação é o processo de criar instruções que um computador consegue executar.\n\nEssas instruções são escritas através de linguagens de programação.\n\nA programação permite criar aplicações, sites, jogos e muitos outros sistemas.\n\nExemplo: uma aplicação de calculadora recebe números, realiza operações e apresenta resultados.",
                     "O que é programação?",
                     listOf(
                         "Dar instruções a um computador",
@@ -79,10 +103,7 @@ class MainActivity : Activity() {
                 ),
                 Lesson(
                     "Como funciona um programa?",
-                    "Um programa é formado por instruções organizadas.\n\n" +
-                    "O computador interpreta essas instruções e executa as tarefas indicadas.\n\n" +
-                    "Um programa pode receber dados, processá-los e apresentar um resultado.\n\n" +
-                    "Exemplo: numa calculadora, introduzes dois números, escolhes uma operação e recebes o resultado.",
+                    "Um programa é formado por instruções organizadas.\n\nO computador interpreta essas instruções e executa as tarefas indicadas.\n\nUm programa pode receber dados, processá-los e apresentar um resultado.\n\nExemplo: numa calculadora, introduzes dois números, escolhes uma operação e recebes o resultado.",
                     "Quais são três etapas comuns de um programa?",
                     listOf(
                         "Receber dados, processar e apresentar resultados",
@@ -94,20 +115,12 @@ class MainActivity : Activity() {
                 )
             )
         ),
-
         Module(
             "Módulo 2 — Lógica e algoritmos",
             listOf(
                 Lesson(
                     "O que é um algoritmo?",
-                    "Um algoritmo é uma sequência organizada de passos para resolver um problema.\n\n" +
-                    "Usamos algoritmos diariamente, mesmo sem perceber.\n\n" +
-                    "Exemplo para preparar um chá:\n\n" +
-                    "1. Aquecer a água.\n" +
-                    "2. Colocar o chá numa chávena.\n" +
-                    "3. Adicionar a água.\n" +
-                    "4. Esperar alguns minutos.\n\n" +
-                    "Na programação, os algoritmos ajudam a organizar a solução antes de escrever o código.",
+                    "Um algoritmo é uma sequência organizada de passos para resolver um problema.\n\nUsamos algoritmos diariamente, mesmo sem perceber.\n\nExemplo para preparar um chá:\n\n1. Aquecer a água.\n2. Colocar o chá numa chávena.\n3. Adicionar a água.\n4. Esperar alguns minutos.\n\nNa programação, os algoritmos ajudam a organizar a solução antes de escrever o código.",
                     "O que é um algoritmo?",
                     listOf(
                         "Uma sequência de passos para resolver um problema",
@@ -119,12 +132,7 @@ class MainActivity : Activity() {
                 ),
                 Lesson(
                     "Variáveis e informação",
-                    "Uma variável é um espaço utilizado por um programa para guardar informação.\n\n" +
-                    "Por exemplo, podemos guardar o nome de uma pessoa ou a sua idade.\n\n" +
-                    "Exemplo em pseudocódigo:\n\n" +
-                    "nome = \"Ana\"\n" +
-                    "idade = 25\n\n" +
-                    "O programa pode utilizar esses valores durante a sua execução.",
+                    "Uma variável é um espaço utilizado por um programa para guardar informação.\n\nPor exemplo, podemos guardar o nome de uma pessoa ou a sua idade.\n\nExemplo em pseudocódigo:\n\nnome = \"Ana\"\nidade = 25\n\nO programa pode utilizar esses valores durante a sua execução.",
                     "Para que serve uma variável?",
                     listOf(
                         "Guardar informação",
@@ -136,33 +144,20 @@ class MainActivity : Activity() {
                 )
             )
         ),
-
         Module(
             "Módulo 3 — Primeiros passos com código",
             listOf(
                 Lesson(
                     "Conhecer uma linguagem de programação",
-                    "Existem várias linguagens de programação.\n\n" +
-                    "Python é uma linguagem conhecida pela sua sintaxe simples e pela sua utilização em diferentes áreas.\n\n" +
-                    "Também existem Kotlin, Java, JavaScript e muitas outras.\n\n" +
-                    "Cada linguagem tem características próprias e pode ser utilizada para diferentes projetos.",
+                    "Existem várias linguagens de programação.\n\nPython é uma linguagem conhecida pela sua sintaxe simples e pela sua utilização em diferentes áreas.\n\nTambém existem Kotlin, Java, JavaScript e muitas outras.\n\nCada linguagem tem características próprias e pode ser utilizada para diferentes projetos.",
                     "Qual destas opções é uma linguagem de programação?",
-                    listOf(
-                        "Python",
-                        "Wi-Fi",
-                        "Bluetooth"
-                    ),
+                    listOf("Python", "Wi-Fi", "Bluetooth"),
                     0,
                     "Correto! Python é uma linguagem de programação."
                 ),
                 Lesson(
                     "O teu primeiro exemplo",
-                    "Vamos observar um exemplo simples em Python:\n\n" +
-                    "print(\"Olá, mundo!\")\n\n" +
-                    "A instrução print apresenta informação no ecrã.\n\n" +
-                    "Neste exemplo, o computador apresenta a mensagem:\n\n" +
-                    "Olá, mundo!\n\n" +
-                    "Este é um dos primeiros exemplos utilizados por quem começa a aprender programação.",
+                    "Vamos observar um exemplo simples em Python:\n\nprint(\"Olá, mundo!\")\n\nA instrução print apresenta informação no ecrã.\n\nNeste exemplo, o computador apresenta a mensagem:\n\nOlá, mundo!\n\nEste é um dos primeiros exemplos utilizados por quem começa a aprender programação.",
                     "O que faz a instrução print?",
                     listOf(
                         "Apresenta informação no ecrã",
@@ -199,6 +194,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Processa uma ligação de confirmação ou recuperação do Supabase.
+        supabase.handleDeeplinks(intent)
+
         if (savedInstanceState != null) {
             currentScreen = Screen.valueOf(
                 savedInstanceState.getString("screen", "HOME")!!
@@ -220,6 +218,43 @@ class MainActivity : Activity() {
         }
 
         renderScreen()
+
+        lifecycleScope.launch {
+            try {
+                isAuthenticated =
+                    supabase.auth.currentSessionOrNull() != null
+            } catch (_: Exception) {
+                isAuthenticated = false
+            }
+
+            authReady = true
+
+            if (currentScreen == Screen.ACCOUNT) {
+                renderScreen()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        supabase.handleDeeplinks(intent)
+
+        lifecycleScope.launch {
+            try {
+                isAuthenticated =
+                    supabase.auth.currentSessionOrNull() != null
+            } catch (_: Exception) {
+                isAuthenticated = false
+            }
+
+            authReady = true
+
+            if (currentScreen == Screen.ACCOUNT) {
+                renderScreen()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -350,10 +385,7 @@ class MainActivity : Activity() {
             showMainMenu()
         }
 
-        bar.addView(
-            brand,
-            LinearLayout.LayoutParams(0, dp(52), 1f)
-        )
+        bar.addView(brand, LinearLayout.LayoutParams(0, dp(52), 1f))
         bar.addView(menuButton)
 
         layout.addView(
@@ -860,32 +892,330 @@ class MainActivity : Activity() {
         addBackButton(layout)
     }
 
+    // Ecrã de conta e autenticação Supabase.
     private fun showAccount() {
         val layout = createScrollLayout()
 
         addTitle(layout, "🔐 A tua conta")
 
-        addText(
-            layout,
-            "Cria uma conta SkillBridge AI para gerir o teu perfil, guardar oportunidades e acompanhar as tuas candidaturas."
-        )
+        if (!authReady) {
+            addText(layout, "A verificar o estado da tua conta...")
+            addBackButton(layout)
+            return
+        }
 
-        addText(
-            layout,
-            "O sistema de contas está em preparação. Ainda não é possível iniciar sessão ou criar uma conta nesta versão."
-        )
+        if (isAuthenticated) {
+            addText(layout, "✓ Tens a sessão iniciada na SkillBridge AI.")
 
-        addText(
-            layout,
-            "Na implementação do sistema teremos:"
-        )
+            addButton(layout, "🔑 Alterar palavra-passe") {
+                showChangePasswordDialog()
+            }
 
-        addText(
-            layout,
-            "• Criar conta\n• Iniciar sessão\n• Recuperar palavra-passe\n• Recuperar acesso por e-mail ou telemóvel\n• Perfil pessoal\n• Segurança da conta"
-        )
+            addButton(layout, "🚪 Terminar sessão") {
+                lifecycleScope.launch {
+                    try {
+                        supabase.auth.signOut()
+                        isAuthenticated = false
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Sessão terminada.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        renderScreen()
+                    } catch (e: Exception) {
+                        showAuthMessage(
+                            "Não foi possível terminar a sessão: ${e.message}"
+                        )
+                    }
+                }
+            }
+        } else {
+            addText(
+                layout,
+                "Cria uma conta SkillBridge AI para gerir o teu perfil, guardar oportunidades e acompanhar as tuas candidaturas."
+            )
+
+            addButton(layout, "📝 Criar conta") {
+                showRegisterDialog()
+            }
+
+            addButton(layout, "🔑 Iniciar sessão") {
+                showLoginDialog()
+            }
+
+            addButton(layout, "❓ Recuperar palavra-passe") {
+                showRecoveryDialog()
+            }
+        }
 
         addBackButton(layout)
+    }
+
+    private fun createAuthField(
+        hintText: String,
+        password: Boolean = false
+    ): EditText {
+        return EditText(this).apply {
+            hint = hintText
+            textSize = 16f
+            setSingleLine(true)
+
+            inputType = if (password) {
+                InputType.TYPE_CLASS_TEXT or
+                    InputType.TYPE_TEXT_VARIATION_PASSWORD
+            } else {
+                InputType.TYPE_CLASS_TEXT
+            }
+        }
+    }
+
+    private fun showAuthMessage(message: String) {
+        AlertDialog.Builder(this)
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
+    private fun showRegisterDialog() {
+        val firstName = createAuthField("Primeiro nome")
+        val lastName = createAuthField("Último nome")
+        val email = createAuthField("E-mail")
+        val password = createAuthField("Palavra-passe", true)
+
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), dp(8))
+            addView(firstName)
+            addView(lastName)
+            addView(email)
+            addView(password)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Criar conta")
+            .setView(form)
+            .setPositiveButton("Criar conta", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    val first = firstName.text.toString().trim()
+                    val last = lastName.text.toString().trim()
+                    val mail = email.text.toString().trim()
+                    val pass = password.text.toString()
+
+                    if (first.isEmpty() || last.isEmpty() ||
+                        mail.isEmpty() || pass.isEmpty()
+                    ) {
+                        showAuthMessage("Preenche todos os campos.")
+                        return@setOnClickListener
+                    }
+
+                    if (pass.length < 6) {
+                        showAuthMessage(
+                            "A palavra-passe deve ter pelo menos 6 caracteres."
+                        )
+                        return@setOnClickListener
+                    }
+
+                    lifecycleScope.launch {
+                        try {
+                            supabase.auth.signUpWith(
+                                Email,
+                                redirectUrl = authRedirectUrl
+                            ) {
+                                email = mail
+                                password = pass
+                                data = buildJsonObject {
+                                    put("first_name", first)
+                                    put("last_name", last)
+                                }
+                            }
+
+                            dialog.dismiss()
+
+                            showAuthMessage(
+                                "A conta foi criada. Verifica a tua caixa de e-mail e confirma o endereço antes de iniciares sessão."
+                            )
+                        } catch (e: Exception) {
+                            showAuthMessage(
+                                "Não foi possível criar a conta: ${e.message}"
+                            )
+                        }
+                    }
+                }
+        }
+
+        dialog.show()
+    }
+
+    private fun showLoginDialog() {
+        val email = createAuthField("E-mail")
+        val password = createAuthField("Palavra-passe", true)
+
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), dp(8))
+            addView(email)
+            addView(password)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Iniciar sessão")
+            .setView(form)
+            .setPositiveButton("Entrar", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    val mail = email.text.toString().trim()
+                    val pass = password.text.toString()
+
+                    if (mail.isEmpty() || pass.isEmpty()) {
+                        showAuthMessage(
+                            "Preenche o e-mail e a palavra-passe."
+                        )
+                        return@setOnClickListener
+                    }
+
+                    lifecycleScope.launch {
+                        try {
+                            supabase.auth.signInWith(Email) {
+                                this.email = mail
+                                password = pass
+                            }
+
+                            isAuthenticated = true
+                            authReady = true
+                            dialog.dismiss()
+                            renderScreen()
+
+                            showAuthMessage(
+                                "Sessão iniciada com sucesso."
+                            )
+                        } catch (e: Exception) {
+                            showAuthMessage(
+                                "Não foi possível iniciar sessão. Verifica os teus dados e a confirmação do e-mail.\n\n${e.message}"
+                            )
+                        }
+                    }
+                }
+        }
+
+        dialog.show()
+    }
+
+    private fun showRecoveryDialog() {
+        val email = createAuthField("O teu endereço de e-mail")
+
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), dp(8))
+            addView(email)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Recuperar palavra-passe")
+            .setMessage(
+                "Vamos enviar uma ligação de recuperação para o teu e-mail."
+            )
+            .setView(form)
+            .setPositiveButton("Enviar", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    val mail = email.text.toString().trim()
+
+                    if (mail.isEmpty()) {
+                        showAuthMessage(
+                            "Introduz o teu endereço de e-mail."
+                        )
+                        return@setOnClickListener
+                    }
+
+                    lifecycleScope.launch {
+                        try {
+                            supabase.auth.resetPasswordForEmail(
+                                email = mail,
+                                redirectUrl = authRedirectUrl
+                            )
+
+                            dialog.dismiss()
+
+                            showAuthMessage(
+                                "Se o endereço estiver registado, receberás uma ligação para recuperar o acesso."
+                            )
+                        } catch (e: Exception) {
+                            showAuthMessage(
+                                "Não foi possível enviar o pedido: ${e.message}"
+                            )
+                        }
+                    }
+                }
+        }
+
+        dialog.show()
+    }
+
+    private fun showChangePasswordDialog() {
+        val password = createAuthField(
+            "Nova palavra-passe",
+            true
+        )
+
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), dp(8))
+            addView(password)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Definir nova palavra-passe")
+            .setView(form)
+            .setPositiveButton("Guardar", null)
+            .setNegativeButton("Cancelar", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    val pass = password.text.toString()
+
+                    if (pass.length < 6) {
+                        showAuthMessage(
+                            "A palavra-passe deve ter pelo menos 6 caracteres."
+                        )
+                        return@setOnClickListener
+                    }
+
+                    lifecycleScope.launch {
+                        try {
+                            supabase.auth.updateUser {
+                                password = pass
+                            }
+
+                            dialog.dismiss()
+
+                            showAuthMessage(
+                                "A palavra-passe foi actualizada."
+                            )
+                        } catch (e: Exception) {
+                            showAuthMessage(
+                                "Não foi possível actualizar a palavra-passe: ${e.message}"
+                            )
+                        }
+                    }
+                }
+        }
+
+        dialog.show()
     }
 
     private fun showAbout() {
@@ -979,5 +1309,3 @@ class MainActivity : Activity() {
     }
 }
 
-
-        
