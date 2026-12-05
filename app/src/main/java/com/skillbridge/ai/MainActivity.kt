@@ -1087,7 +1087,7 @@ class MainActivity : ComponentActivity() {
                         try {
                             supabase.auth.signInWith(Email) {
                                 this.email = mail
-                                password = pass
+                                this.password = pass
                             }
 
                             isAuthenticated = true
