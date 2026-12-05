@@ -600,6 +600,7 @@ private fun addText(layout: LinearLayout, text: String, size: Float = 17f) {
             Screen.CONTACT -> showContact()
         }
     }
+
 private fun showWelcomeScreen() {
     val layout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -627,14 +628,30 @@ private fun showWelcomeScreen() {
     layout.addView(subtitle)
 
     addButton(layout, "Começar") {
-        getSharedPreferences("SkillBridgeSettings", MODE_PRIVATE)
-            .edit()
-            .putBoolean("welcome_completed", true)
-            .apply()
+        android.widget.Toast.makeText(
+            this,
+            "Botão Começar foi pressionado!",
+            android.widget.Toast.LENGTH_LONG
+        ).show()
 
-        currentScreen = Screen.HOME
-        navigationStack.clear()
-        renderScreen()
+        try {
+            getSharedPreferences("SkillBridgeSettings", MODE_PRIVATE)
+                .edit()
+                .putBoolean("welcome_completed", true)
+                .apply()
+
+            currentScreen = Screen.HOME
+            navigationStack.clear()
+
+            renderScreen()
+
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(
+                this,
+                "Erro ao abrir a página inicial: ${e.message}",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     addButton(layout, "Idioma") {
@@ -643,7 +660,7 @@ private fun showWelcomeScreen() {
 
     setContentView(layout)
 }
-    
+
 private fun showHome() {
     val layout = createScrollLayout()
 
