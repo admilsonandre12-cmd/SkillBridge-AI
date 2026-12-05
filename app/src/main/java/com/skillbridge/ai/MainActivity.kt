@@ -1,7 +1,7 @@
 
 package com.skillbridge.ai
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.app.AlertDialog
 import android.os.Bundle
 import android.content.Context
@@ -30,7 +30,7 @@ import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
 
     private val azulEscuro = Color.rgb(11, 27, 51)
     private val azul = Color.rgb(35, 115, 220)
@@ -1027,8 +1027,8 @@ class MainActivity : Activity() {
                                 Email,
                                 redirectUrl = authRedirectUrl
                             ) {
-                                email = mail
-                                password = pass
+                                this.email = mail
+                                this.password = pass
                                 data = buildJsonObject {
                                     put("first_name", first)
                                     put("last_name", last)
