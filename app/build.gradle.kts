@@ -33,5 +33,7 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.ktor:ktor-client-android:3.0.1")
 
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
