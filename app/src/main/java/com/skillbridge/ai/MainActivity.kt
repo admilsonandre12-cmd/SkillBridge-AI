@@ -634,7 +634,7 @@ private fun sendContactMessage(
 
             showMessage("Mensagem enviada com sucesso!")
 
-            showScreen(Screen.CONTACT)
+        
 
         } catch (e: Exception) {
             showMessage("Não foi possível enviar a mensagem: ${e.message}")
