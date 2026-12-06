@@ -32,6 +32,15 @@ import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.Postgrest
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import io.github.jan.supabase.postgrest.from
+@kotlinx.serialization.Serializable
+private data class ContactMessageInsert(
+    val name: String,
+    val email: String,
+    val subject: String,
+    val message: String
+)
 class MainActivity : ComponentActivity() {
 
     private val azulEscuro = Color.rgb(11, 27, 51)
