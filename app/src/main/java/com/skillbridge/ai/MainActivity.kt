@@ -1835,24 +1835,92 @@ private fun showPartnershipForm() {
 }
 
 
-    private fun showContact() {
-        val layout = createScrollLayout()
+   private fun showContact() {
+    val layout = createScrollLayout()
 
-        addTitle(layout, "Contacto")
+    addTitle(layout, "Contacto")
 
-        addText(
-            layout,
-            "Estamos a preparar os canais oficiais de contacto e apoio ao utilizador da SkillBridge AI."
-        )
+    addText(
+        layout,
+        "ADMINISTRAÇÃO DA SKILLBRIDGE AI"
+    )
 
-        addText(
-            layout,
-            "Os contactos serão apresentados aqui quando estiverem configurados."
-        )
+    addTitle(layout, "Admilson Sousa")
 
-        addBackButton(layout)
+    addText(
+        layout,
+        "Fundador e Administrador"
+    )
+
+    addText(
+        layout,
+        "Responsável pela criação, visão e direção estratégica da SkillBridge AI."
+    )
+
+    addTitle(layout, "Contactar a Administração")
+
+    addText(
+        layout,
+        "Este é o canal institucional para utilizadores, universidades, empresas, investidores, organizações e parceiros internacionais."
+    )
+
+    addText(
+        layout,
+        "Podes utilizar este espaço para apresentar dúvidas, sugestões, reclamações, propostas de parceria e outras questões relacionadas com a plataforma."
+    )
+
+    addTitle(layout, "Comunicação institucional")
+
+    addText(
+        layout,
+        "A SkillBridge AI valoriza a transparência, o respeito e a comunicação directa com os seus utilizadores e parceiros."
+    )
+
+    addButton(layout, "✉️ Enviar mensagem à Administração") {
+        showContactForm()
     }
 
+    addBackButton(layout)
+   } 
+private fun showContactForm() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "Contactar a Administração")
+
+    addText(
+        layout,
+        "Envia a tua mensagem directamente à administração da SkillBridge AI."
+    )
+
+    val name = createAuthField("Nome")
+
+    val email = createAuthField("Endereço de e-mail").apply {
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+    }
+
+    val subject = createAuthField("Assunto")
+
+    val message = createAuthField("Escreve a tua mensagem").apply {
+        setSingleLine(false)
+        minLines = 5
+        gravity = android.view.Gravity.TOP
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+    }
+
+    layout.addView(name)
+    layout.addView(email)
+    layout.addView(subject)
+    layout.addView(message)
+
+    addText(
+        layout,
+        "A tua mensagem será encaminhada para análise da administração."
+    )
+
+    addBackButton(layout)
+}
     private fun showSettings() {
         val layout = createScrollLayout()
 
