@@ -38,16 +38,19 @@ class MainActivity : ComponentActivity() {
     private val cinzento = Color.LTGRAY
 
     private val supabase = createSupabaseClient(
-        supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
-        supabaseKey = "sb_publishable_Zd52Z6UfjVqCAFjtZHxFlQ_J5K_RV13"
-    ) {
-        install(Auth) {
-            host = "auth-callback"
-            scheme = "skillbridge"
-            flowType = FlowType.PKCE
-        }
+    supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
+    supabaseKey = "sb_publishable_Zd52Z6UfjVqCAFjtZHxFlQ_J5K_RV13"
+) {
+    install(Auth) {
+        host = "auth-callback"
+        scheme = "skillbridge"
+        flowType = FlowType.PKCE
     }
-install(Postgrest)
+
+    install(Postgrest)
+}
+
+private val authRedirectUrl = "skillbridge://auth-callback"
     private val authRedirectUrl = "skillbridge://auth-callback"
     private var isAuthenticated = false
     private var authReady = false
