@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 private val authRedirectUrl = "skillbridge://auth-callback"
     
     private var isAuthenticated = false
+    private var isAdmin = false
     private var authReady = false
 
     private enum class Screen {
@@ -251,10 +252,14 @@ private val authRedirectUrl = "skillbridge://auth-callback"
 
     lifecycleScope.launch {
         try {
-            isAuthenticated =
-                supabase.auth.currentSessionOrNull() != null
+            val session = supabase.auth.currentSessionOrNull()
+
+isAuthenticated = session != null
+
+isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
         } catch (_: Exception) {
             isAuthenticated = false
+            isAdmin = false
         }
 
         authReady = true
@@ -678,7 +683,13 @@ private fun sendContactMessage(
             Screen.ACCOUNT -> showAccount()
             Screen.ABOUT -> showAbout()
             Screen.CONTACT -> showContact()
-            Screen.ADMIN_MESSAGES -> showAdminMessages()
+            Screen.ADMIN_MESSAGES -> {
+    if (isAdmin) {
+        showAdminMessages()
+    } else {
+        showHome()
+    }
+            }
         }
     }
 
