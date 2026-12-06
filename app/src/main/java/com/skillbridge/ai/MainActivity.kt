@@ -30,6 +30,8 @@ import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.Postgrest
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val azulEscuro = Color.rgb(11, 27, 51)
