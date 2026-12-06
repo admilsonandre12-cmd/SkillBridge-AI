@@ -1783,7 +1783,9 @@ private fun showPartnerships() {
     addButton(layout, "🤝 Quero ser parceiro") {
         showPartnershipForm()
     }
-
+addButton(layout, "🤝 Conhecer parcerias internacionais") {
+    showPartnerships()
+}
     addBackButton(layout)
 }
 
