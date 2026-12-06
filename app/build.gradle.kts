@@ -32,6 +32,7 @@ dependencies {
    implementation("androidx.activity:activity-ktx:1.10.1")
 implementation(platform("io.github.jan-tennert.supabase:bom:3.0.1"))
     implementation("io.github.jan-tennert.supabase:auth-kt")
+implementation("io.github.jan-tennert.supabase:postgrest-kt")
     implementation("io.ktor:ktor-client-android:3.0.1")
 
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
