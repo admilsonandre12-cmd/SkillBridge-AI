@@ -608,7 +608,39 @@ private fun addText(layout: LinearLayout, text: String, size: Float = 17f) {
         params.bottomMargin = dp(10)
         layout.addView(button, params)
     }
+    private fun showMessage(message: String) {
+    android.widget.Toast.makeText(
+        this,
+        message,
+        android.widget.Toast.LENGTH_LONG
+    ).show()
+    }
+private fun sendContactMessage(
+    name: String,
+    email: String,
+    subject: String,
+    message: String
+) {
+    lifecycleScope.launch {
+        try {
+            supabase.from("contact_messages").insert(
+                ContactMessageInsert(
+                    name = name,
+                    email = email,
+                    subject = subject,
+                    message = message
+                )
+            )
 
+            showMessage("Mensagem enviada com sucesso!")
+
+            showScreen(Screen.CONTACT)
+
+        } catch (e: Exception) {
+            showMessage("Não foi possível enviar a mensagem: ${e.message}")
+        }
+    }
+}
     private fun addBackButton(layout: LinearLayout) {
         addButton(layout, "← ${label("back")}") {
             goBack()
@@ -1925,11 +1957,41 @@ private fun showContactForm() {
     layout.addView(subject)
     layout.addView(message)
 
-    addText(
+        addText(
         layout,
         "A tua mensagem será encaminhada para análise da administração."
     )
 
+    val sendButton = Button(this).apply {
+        text = "Enviar mensagem"
+        setOnClickListener {
+            val nameValue = name.text.toString().trim()
+            val emailValue = email.text.toString().trim()
+            val subjectValue = subject.text.toString().trim()
+            val messageValue = message.text.toString().trim()
+
+            if (nameValue.isEmpty() || emailValue.isEmpty() ||
+                subjectValue.isEmpty() || messageValue.isEmpty()
+            ) {
+                showMessage("Preenche todos os campos.")
+                return@setOnClickListener
+            }
+
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(emailValue).matches()) {
+                showMessage("Introduz um endereço de e-mail válido.")
+                return@setOnClickListener
+            }
+
+            sendContactMessage(
+                nameValue,
+                emailValue,
+                subjectValue,
+                messageValue
+            )
+        }
+    }
+
+    layout.addView(sendButton)
     addBackButton(layout)
 }
     private fun showSettings() {
