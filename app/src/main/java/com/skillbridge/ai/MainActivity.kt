@@ -29,7 +29,7 @@ import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
-
+import io.github.jan.supabase.postgrest.Postgrest
 class MainActivity : ComponentActivity() {
 
     private val azulEscuro = Color.rgb(11, 27, 51)
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
             flowType = FlowType.PKCE
         }
     }
-
+install(Postgrest)
     private val authRedirectUrl = "skillbridge://auth-callback"
     private var isAuthenticated = false
     private var authReady = false
