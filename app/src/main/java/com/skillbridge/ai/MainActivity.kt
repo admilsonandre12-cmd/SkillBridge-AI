@@ -1866,7 +1866,147 @@ private fun showPartnershipForm() {
             layout,
             "Podes escolher o idioma manualmente ou utilizar o idioma do teu telemóvel."
         )
+addButton(layout, "🔔 Notificações") {
+    val preferences = getSharedPreferences(
+        "skillbridge_settings",
+        MODE_PRIVATE
+    )
 
+    val options = arrayOf(
+        "Notificações gerais",
+        "Novas oportunidades",
+        "Bolsas de estudo",
+        "Cursos e formação",
+        "Mensagens"
+    )
+
+    val keys = arrayOf(
+        "notifications_general",
+        "notifications_opportunities",
+        "notifications_scholarships",
+        "notifications_courses",
+        "notifications_messages"
+    )
+
+    val checked = BooleanArray(options.size) { index ->
+        preferences.getBoolean(keys[index], true)
+    }
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("Definições de notificações")
+        .setMultiChoiceItems(options, checked) { _, which, isChecked ->
+            preferences.edit()
+                .putBoolean(keys[which], isChecked)
+                .apply()
+        }
+        .setPositiveButton("Concluir", null)
+        .show()
+}
+addButton(layout, "🔊 Som e vibração") {
+    val preferences = getSharedPreferences(
+        "skillbridge_settings",
+        MODE_PRIVATE
+    )
+
+    val options = arrayOf(
+        "Ativar sons",
+        "Ativar vibração"
+    )
+
+    val keys = arrayOf(
+        "sound_enabled",
+        "vibration_enabled"
+    )
+
+    val checked = BooleanArray(options.size) { index ->
+        preferences.getBoolean(keys[index], true)
+    }
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("Som e vibração")
+        .setMultiChoiceItems(options, checked) { _, which, isChecked ->
+            preferences.edit()
+                .putBoolean(keys[which], isChecked)
+                .apply()
+        }
+        .setPositiveButton("Concluir", null)
+        .show()
+}
+addButton(layout, "🎨 Aparência") {
+    val preferences = getSharedPreferences(
+        "skillbridge_settings",
+        MODE_PRIVATE
+    )
+
+    val options = arrayOf(
+        "Modo claro",
+        "Modo escuro",
+        "Modo automático"
+    )
+
+    val current = preferences.getInt("appearance_mode", 0)
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("Escolher aparência")
+        .setSingleChoiceItems(options, current) { dialog, which ->
+            preferences.edit()
+                .putInt("appearance_mode", which)
+                .apply()
+
+            dialog.dismiss()
+        }
+        .setNegativeButton("Cancelar", null)
+        .show()
+}
+addButton(layout, "♿ Acessibilidade") {
+    val preferences = getSharedPreferences(
+        "skillbridge_settings",
+        MODE_PRIVATE
+    )
+
+    val options = arrayOf(
+        "Texto normal",
+        "Texto grande",
+        "Texto extra grande"
+    )
+
+    val current = preferences.getInt("text_size", 0)
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("Tamanho do texto")
+        .setSingleChoiceItems(options, current) { dialog, which ->
+            preferences.edit()
+                .putInt("text_size", which)
+                .apply()
+
+            dialog.dismiss()
+        }
+        .setNegativeButton("Cancelar", null)
+        .show()
+}
+addButton(layout, "🛡️ Privacidade e segurança") {
+    android.app.AlertDialog.Builder(this)
+        .setTitle("Privacidade e segurança")
+        .setMessage(
+            "A SkillBridge AI valoriza a proteção dos teus dados pessoais.\n\n" +
+            "Utiliza uma palavra-passe segura e não partilhes os teus dados de acesso.\n\n" +
+            "As opções de gestão de dados e segurança da conta serão desenvolvidas nesta secção."
+        )
+        .setPositiveButton("Compreendi", null)
+        .show()
+}
+addButton(layout, "ℹ️ Sobre a SkillBridge AI") {
+    android.app.AlertDialog.Builder(this)
+        .setTitle("Sobre a SkillBridge AI")
+        .setMessage(
+            "SkillBridge AI\n\n" +
+            "Aprende competências. Descobre oportunidades. Constrói o teu futuro.\n\n" +
+            "Uma plataforma internacional dedicada à aprendizagem, ao desenvolvimento de talentos e à ligação entre pessoas e oportunidades.\n\n" +
+            "Versão: 1.0"
+        )
+        .setPositiveButton("Fechar", null)
+        .show()
+}
         addBackButton(layout)
     }
 
