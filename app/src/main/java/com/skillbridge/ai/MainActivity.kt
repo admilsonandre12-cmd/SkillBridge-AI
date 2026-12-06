@@ -1740,7 +1740,9 @@ private fun showAbout() {
         layout,
         "Se representas uma instituição, organização ou empresa e pretendes colaborar com a SkillBridge AI, queremos conhecer as tuas ideias e construir novas oportunidades em conjunto."
     )
-
+addButton(layout, "🤝 Conhecer parcerias internacionais") {
+    showPartnerships()
+}
     addBackButton(layout)
 }
 
