@@ -1702,6 +1702,42 @@ private fun showAbout() {
         "SkillBridge AI — O teu talento merece uma oportunidade. O teu futuro não tem fronteiras."
     )
 
+    addTitle(layout, "O nosso impacto no mundo")
+
+    addText(
+        layout,
+        "A SkillBridge AI pretende contribuir para uma sociedade mais informada, qualificada, inclusiva e conectada."
+    )
+
+    addText(
+        layout,
+        "🌍 Alcance internacional: aproximar pessoas e oportunidades de diferentes países.\n\n" +
+        "🎓 Educação: facilitar o acesso à aprendizagem e ao conhecimento.\n\n" +
+        "💡 Talentos: descobrir, desenvolver e valorizar capacidades individuais.\n\n" +
+        "🤝 Colaboração: aproximar pessoas, instituições e organizações.\n\n" +
+        "🚀 Empreendedorismo: incentivar ideias, projetos e inovação.\n\n" +
+        "❤️ Inclusão: promover a igualdade de oportunidades para todas as gerações."
+    )
+
+    addTitle(layout, "Torna-te nosso parceiro")
+
+    addText(
+        layout,
+        "Acreditamos que as grandes transformações acontecem quando pessoas e organizações trabalham em conjunto."
+    )
+
+    addText(
+        layout,
+        "Convidamos universidades, escolas, empresas, investidores, fundações, governos, organizações não governamentais e instituições internacionais a conhecer a nossa iniciativa e explorar possibilidades de colaboração."
+    )
+
+    addTitle(layout, "Vamos construir oportunidades juntos")
+
+    addText(
+        layout,
+        "Se representas uma instituição, organização ou empresa e pretendes colaborar com a SkillBridge AI, queremos conhecer as tuas ideias e construir novas oportunidades em conjunto."
+    )
+
     addBackButton(layout)
 }
 
