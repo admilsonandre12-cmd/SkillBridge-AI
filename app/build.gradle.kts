@@ -38,4 +38,5 @@ implementation("io.github.jan-tennert.supabase:postgrest-kt")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }
