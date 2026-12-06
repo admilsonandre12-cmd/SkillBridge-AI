@@ -1612,23 +1612,99 @@ private fun showChangePasswordDialog() {
 }
 
 
-    private fun showAbout() {
-        val layout = createScrollLayout()
+    
+private fun showAbout() {
+    val layout = createScrollLayout()
 
-        addTitle(layout, "Sobre a SkillBridge AI")
+    addTitle(layout, "Sobre a SkillBridge AI")
 
-        addText(
-            layout,
-            "A SkillBridge AI pretende ligar pessoas a conhecimento, competências e oportunidades."
-        )
+    addText(
+        layout,
+        "Learn. Connect. Grow."
+    )
 
-        addText(
-            layout,
-            "A plataforma está a ser desenvolvida para um público internacional, com áreas de aprendizagem, emprego, bolsas de estudo, formação, trabalho remoto e inteligência artificial."
-        )
+    addText(
+        layout,
+        "A SkillBridge AI é uma plataforma digital internacional que procura aproximar pessoas do conhecimento, desenvolver talentos e facilitar o acesso a oportunidades em diferentes partes do mundo."
+    )
 
-        addBackButton(layout)
-    }
+    addTitle(layout, "Quem somos")
+
+    addText(
+        layout,
+        "Somos uma iniciativa tecnológica orientada para a educação, inovação, inclusão e desenvolvimento humano. Utilizamos a inteligência artificial e ferramentas digitais para ajudar pessoas a descobrir capacidades, adquirir conhecimentos e construir novas possibilidades para o futuro."
+    )
+
+    addTitle(layout, "A nossa missão")
+
+    addText(
+        layout,
+        "Democratizar o acesso à aprendizagem, à tecnologia e às oportunidades, independentemente da idade, origem, condição económica ou experiência de cada pessoa."
+    )
+
+    addTitle(layout, "A nossa visão")
+
+    addText(
+        layout,
+        "Construir um ecossistema global onde todas as pessoas possam aprender, ensinar, partilhar talentos, desenvolver projetos e participar na transformação da sociedade."
+    )
+
+    addTitle(layout, "A quem nos dirigimos")
+
+    addText(
+        layout,
+        "A SkillBridge AI está aberta a crianças, adolescentes, jovens, adultos e idosos. Queremos valorizar estudantes, profissionais, empreendedores, artistas, atletas, investigadores e pessoas com talentos em diferentes áreas."
+    )
+
+    addTitle(layout, "O que oferecemos")
+
+    addText(
+        layout,
+        "• Aprendizagem e desenvolvimento de competências.\n\n" +
+        "• Cursos e formação profissional.\n\n" +
+        "• Bolsas de estudo e oportunidades educativas.\n\n" +
+        "• Emprego, estágios e trabalho remoto.\n\n" +
+        "• Inteligência artificial e orientação personalizada.\n\n" +
+        "• Descoberta e valorização de talentos.\n\n" +
+        "• Desenvolvimento de projetos e empreendedorismo."
+    )
+
+    addTitle(layout, "Os nossos valores")
+
+    addText(
+        layout,
+        "Inclusão, igualdade, respeito, diversidade, inovação, transparência, acessibilidade e valorização do potencial humano."
+    )
+
+    addTitle(layout, "Inclusão para todas as gerações")
+
+    addText(
+        layout,
+        "Acreditamos que nunca é demasiado cedo ou demasiado tarde para aprender. Queremos criar oportunidades para crianças, jovens, adultos e idosos, respeitando as necessidades de cada geração e garantindo especial atenção à segurança e proteção dos menores."
+    )
+
+    addTitle(layout, "Parcerias internacionais")
+
+    addText(
+        layout,
+        "Pretendemos colaborar com universidades, escolas, empresas, governos, organizações não governamentais, centros de investigação, instituições desportivas, fundações, investidores e parceiros tecnológicos."
+    )
+
+    addTitle(layout, "O nosso compromisso")
+
+    addText(
+        layout,
+        "Acreditamos que o talento não tem idade, o conhecimento não tem fronteiras e todas as pessoas merecem a oportunidade de desenvolver o seu potencial."
+    )
+
+    addText(
+        layout,
+        "SkillBridge AI — O teu talento merece uma oportunidade. O teu futuro não tem fronteiras."
+    )
+
+    addBackButton(layout)
+}
+
 
     private fun showContact() {
         val layout = createScrollLayout()
