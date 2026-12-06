@@ -1741,6 +1741,49 @@ private fun showAbout() {
     addBackButton(layout)
 }
 
+private fun showPartnerships() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "Parcerias Internacionais")
+
+    addText(
+        layout,
+        "A SkillBridge AI acredita que a colaboração internacional é essencial para criar oportunidades e transformar vidas."
+    )
+
+    addTitle(layout, "Quem pode ser nosso parceiro?")
+
+    addText(
+        layout,
+        "🎓 Universidades e instituições de ensino\n\n" +
+        "🏢 Empresas e organizações privadas\n\n" +
+        "💼 Investidores e entidades financiadoras\n\n" +
+        "❤️ Fundações e organizações não governamentais\n\n" +
+        "🌍 Governos e instituições públicas\n\n" +
+        "💻 Parceiros tecnológicos e centros de investigação"
+    )
+
+    addTitle(layout, "Oportunidades de colaboração")
+
+    addText(
+        layout,
+        "Bolsas de estudo, formação profissional, estágios, emprego, investigação, inovação tecnológica, inclusão social e desenvolvimento de projetos internacionais."
+    )
+
+    addTitle(layout, "Vamos trabalhar juntos")
+
+    addText(
+        layout,
+        "Queremos conhecer organizações que partilhem a nossa visão e estejam interessadas em construir oportunidades para pessoas de diferentes gerações e países."
+    )
+
+    addButton(layout, "🤝 Quero ser parceiro") {
+        showPartnershipForm()
+    }
+
+    addBackButton(layout)
+}
+
 
     private fun showContact() {
         val layout = createScrollLayout()
