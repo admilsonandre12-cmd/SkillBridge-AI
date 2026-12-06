@@ -1784,6 +1784,49 @@ private fun showPartnerships() {
     addBackButton(layout)
 }
 
+private fun showPartnershipForm() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "Torna-te nosso parceiro")
+
+    addText(
+        layout,
+        "Preenche os dados abaixo para apresentar uma proposta de colaboração à SkillBridge AI."
+    )
+
+    val institution = createAuthField("Nome da instituição ou empresa")
+    val country = createAuthField("País")
+    val organizationType = createAuthField("Tipo de organização")
+    val representative = createAuthField("Nome do representante")
+
+    val email = createAuthField("E-mail institucional").apply {
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+    }
+
+    val proposal = createAuthField("Descrição da proposta").apply {
+        setSingleLine(false)
+        minLines = 4
+        gravity = android.view.Gravity.TOP
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+    }
+
+    layout.addView(institution)
+    layout.addView(country)
+    layout.addView(organizationType)
+    layout.addView(representative)
+    layout.addView(email)
+    layout.addView(proposal)
+
+    addText(
+        layout,
+        "Os dados fornecidos serão utilizados para analisar a proposta de parceria."
+    )
+
+    addBackButton(layout)
+}
+
 
     private fun showContact() {
         val layout = createScrollLayout()
