@@ -71,7 +71,7 @@ private val authRedirectUrl = "skillbridge://auth-callback"
         MODULE, LESSON, QUIZ,
         OPPORTUNITIES, ASSISTANT, SETTINGS,
         EMPLOYMENT, SCHOLARSHIPS, TRAINING,
-        REMOTE_WORK, ACCOUNT, ABOUT, CONTACT
+        REMOTE_WORK, ACCOUNT, ABOUT, CONTACT, ADMIN_MESSAGES
     }
 
     private var currentScreen = Screen.HOME
@@ -678,6 +678,7 @@ private fun sendContactMessage(
             Screen.ACCOUNT -> showAccount()
             Screen.ABOUT -> showAbout()
             Screen.CONTACT -> showContact()
+            Screen.ADMIN_MESSAGES -> showAdminMessages()
         }
     }
 
@@ -1924,7 +1925,24 @@ private fun showPartnershipForm() {
     }
 
     addBackButton(layout)
-   } 
+   }
+   private fun showAdminMessages() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "Mensagens recebidas")
+
+    addText(
+        layout,
+        "Caixa privada de mensagens da Administração da SkillBridge AI."
+    )
+
+    addText(
+        layout,
+        "As mensagens dos utilizadores serão apresentadas aqui."
+    )
+
+    addBackButton(layout)
+   }
 private fun showContactForm() {
     val layout = createScrollLayout()
 
