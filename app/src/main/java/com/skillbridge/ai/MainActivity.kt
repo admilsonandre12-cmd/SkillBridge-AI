@@ -281,10 +281,10 @@ isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
                 .putBoolean("password_recovery_pending", false)
                 .apply()
 
-            showChangePasswordDialog()
-        } } else {
-    renderScreen()
-    }
+                        showChangePasswordDialog()
+        } else {
+            renderScreen()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
