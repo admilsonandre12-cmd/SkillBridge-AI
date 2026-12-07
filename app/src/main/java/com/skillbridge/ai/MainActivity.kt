@@ -282,10 +282,11 @@ isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
                 .apply()
 
                         showChangePasswordDialog()
-        } else {
+                } else {
             renderScreen()
         }
     }
+}
 
     override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
