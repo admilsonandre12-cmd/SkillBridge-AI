@@ -41,6 +41,15 @@ private data class ContactMessageInsert(
     val subject: String,
     val message: String
 )
+@kotlinx.serialization.Serializable
+private data class ContactMessage(
+    val id: String,
+    val name: String,
+    val email: String,
+    val subject: String,
+    val message: String,
+    val created_at: String
+)
 class MainActivity : ComponentActivity() {
 
     private val azulEscuro = Color.rgb(11, 27, 51)
@@ -1943,7 +1952,7 @@ private fun showPartnershipForm() {
     addBackButton(layout)
    }
    private fun showAdminMessages() {
-    val layout = createScrollLayout()
+        val layout = createScrollLayout()
 
     addTitle(layout, "Mensagens recebidas")
 
@@ -1952,12 +1961,33 @@ private fun showPartnershipForm() {
         "Caixa privada de mensagens da Administração da SkillBridge AI."
     )
 
-    addText(
-        layout,
-        "As mensagens dos utilizadores serão apresentadas aqui."
-    )
+    lifecycleScope.launch {
+        try {
+            val messages = supabase
+                .from("contact_messages")
+                .select()
+                .decodeList<ContactMessage>()
+
+            if (messages.isEmpty()) {
+                addText(layout, "Ainda não existem mensagens recebidas.")
+            } else {
+                messages.forEach { item ->
+                    addText(layout, "Nome: ${item.name}")
+                    addText(layout, "Email: ${item.email}")
+                    addText(layout, "Assunto: ${item.subject}")
+                    addText(layout, "Mensagem: ${item.message}")
+                    addText(layout, "Data: ${item.created_at}")
+                    addText(layout, "------------------------")
+                }
+            }
+        } catch (e: Exception) {
+            showMessage("Erro ao carregar mensagens: ${e.message}")
+        }
+    }
 
     addBackButton(layout)
+
+    setContentView(layout)
    }
 private fun showContactForm() {
     val layout = createScrollLayout()
