@@ -1959,44 +1959,27 @@ private fun showPartnershipForm() {
 
     addBackButton(layout)
    }
-   private fun showAdminMessages() {
-        val layout = createScrollLayout()
+   
+private fun showAdminMessages() {
+    val layout = createScrollLayout()
 
-    addTitle(layout, "Mensagens recebidas")
+    addTitle(layout, "Painel de Administração")
 
     addText(
         layout,
-        "Caixa privada de mensagens da Administração da SkillBridge AI."
+        "Acesso de administrador confirmado."
     )
 
-    lifecycleScope.launch {
-        try {
-            val messages = supabase
-                .from("contact_messages")
-                .select()
-                .decodeList<ContactMessage>()
-
-            if (messages.isEmpty()) {
-                addText(layout, "Ainda não existem mensagens recebidas.")
-            } else {
-                messages.forEach { item ->
-                    addText(layout, "Nome: ${item.name}")
-                    addText(layout, "Email: ${item.email}")
-                    addText(layout, "Assunto: ${item.subject}")
-                    addText(layout, "Mensagem: ${item.message}")
-                    addText(layout, "Data: ${item.created_at}")
-                    addText(layout, "------------------------")
-                }
-            }
-        } catch (e: Exception) {
-            showMessage("Erro ao carregar mensagens: ${e.message}")
-        }
-    }
+    addText(
+        layout,
+        "O painel da SkillBridge AI está a funcionar."
+    )
 
     addBackButton(layout)
 
     setContentView(layout)
-   }
+}
+
 private fun showContactForm() {
     val layout = createScrollLayout()
 
