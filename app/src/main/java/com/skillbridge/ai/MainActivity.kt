@@ -276,7 +276,11 @@ isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
         }
 
         authReady = true
-
+android.widget.Toast.makeText(
+    this@MainActivity,
+    "Sessão: $isAuthenticated | Administrador: $isAdmin",
+    android.widget.Toast.LENGTH_LONG
+).show()
         if (isRecoveryLink && isAuthenticated) {
             getSharedPreferences(
                 "SkillBridgeSettings",
