@@ -262,6 +262,10 @@ private val authRedirectUrl = "skillbridge://auth-callback"
     lifecycleScope.launch {
         try {
             val session = supabase.auth.currentSessionOrNull()
+            android.util.Log.d(
+    "SKILLBRIDGE_ADMIN",
+    "UID recebido: ${session?.user?.id}"
+)
 
 isAuthenticated = session != null
 
