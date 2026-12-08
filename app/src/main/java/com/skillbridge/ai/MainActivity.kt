@@ -1513,6 +1513,8 @@ private fun showLoginDialog() {
                         }
 
                         isAuthenticated = true
+                        val session = supabase.auth.currentSessionOrNull()
+isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
                         authReady = true
                         dialog.dismiss()
                         renderScreen()
