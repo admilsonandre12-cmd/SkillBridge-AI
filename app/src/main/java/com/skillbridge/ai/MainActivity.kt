@@ -266,6 +266,10 @@ private val authRedirectUrl = "skillbridge://auth-callback"
 isAuthenticated = session != null
 
 isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
+            android.util.Log.d(
+    "SKILLBRIDGE_ADMIN",
+    "Sessão: ${session != null} | Administrador: $isAdmin"
+)
         } catch (_: Exception) {
             isAuthenticated = false
             isAdmin = false
