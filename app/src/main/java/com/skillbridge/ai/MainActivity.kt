@@ -736,6 +736,8 @@ private fun sendContactMessage(
         ).show()
     }
             }
+                    }
+    }
 
 private fun showWelcomeScreen() {
     val layout = LinearLayout(this).apply {
