@@ -681,7 +681,8 @@ private fun sendContactMessage(
                     email = email,
                     subject = subject,
                     message = message,
-                    user_id = session.user.id
+                    user_id = session.user?.id
+    ?: throw IllegalStateException("Sessão sem identificador de utilizador.")
                 )
             )
 
