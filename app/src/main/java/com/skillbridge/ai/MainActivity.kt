@@ -88,7 +88,8 @@ private val authRedirectUrl = "skillbridge://auth-callback"
         MODULE, LESSON, QUIZ,
         OPPORTUNITIES, ASSISTANT, SETTINGS,
         EMPLOYMENT, SCHOLARSHIPS, TRAINING,
-        REMOTE_WORK, ACCOUNT, ABOUT, CONTACT, ADMIN_MESSAGES
+        REMOTE_WORK, ACCOUNT, ABOUT, CONTACT, ADMIN_MESSAGES,
+USER_MESSAGES
     }
 
     private var currentScreen = Screen.HOME
@@ -733,6 +734,7 @@ private fun sendContactMessage(
             Screen.ACCOUNT -> showAccount()
             Screen.ABOUT -> showAbout()
             Screen.CONTACT -> showContact()
+            Screen.USER_MESSAGES -> showUserMessages()
             Screen.ADMIN_MESSAGES -> {
     try {
         if (isAdmin) {
@@ -1004,6 +1006,9 @@ private fun showHome() {
 
         addButton(layout, "🤖 ${label("assistant_title")}") {
             navigateTo(Screen.ASSISTANT)
+        }
+        addButton(layout, "💬 As minhas mensagens") {
+    navigateTo(Screen.USER_MESSAGES)
         }
 
         addButton(layout, "🔐 A minha conta") {
@@ -2161,7 +2166,80 @@ private fun showAdminMessages() {
 
     addBackButton(layout)
 }
+private fun showUserMessages() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para consultar as tuas mensagens.")
+        showLoginDialog()
+        return
+    }
 
+    val layout = createScrollLayout()
+
+    addTitle(layout, "💬 As minhas mensagens")
+
+    addText(
+        layout,
+        "Consulta as mensagens que enviaste e as respostas da administração."
+    )
+
+    lifecycleScope.launch {
+        try {
+            val session = supabase.auth.currentSessionOrNull()
+
+            if (session == null) {
+                isAuthenticated = false
+                showMessage("A tua sessão terminou. Inicia sessão novamente.")
+                showLoginDialog()
+                return@launch
+            }
+
+            val userId = session.user?.id
+                ?: throw IllegalStateException("Utilizador sem identificador.")
+
+            val messages = supabase
+                .from("contact_messages")
+                .select {
+                    filter {
+                        eq("user_id", userId)
+                    }
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<ContactMessage>()
+
+            if (messages.isEmpty()) {
+                addText(layout, "Ainda não enviaste nenhuma mensagem.")
+            } else {
+                messages.forEach { item ->
+                    addTitle(layout, item.subject)
+                    addText(layout, "Mensagem enviada:")
+                    addText(layout, item.message)
+
+                    addText(
+                        layout,
+                        "Estado: ${if (item.status == "answered") "Respondida" else "Pendente"}"
+                    )
+
+                    if (!item.admin_reply.isNullOrBlank()) {
+                        addText(layout, "Resposta da administração:")
+                        addText(layout, item.admin_reply!!)
+                    } else {
+                        addText(
+                            layout,
+                            "A administração ainda não respondeu."
+                        )
+                    }
+
+                    addText(layout, "------------------------------")
+                }
+            }
+
+        } catch (e: Exception) {
+            showMessage("Erro ao carregar mensagens: ${e.message}")
+        }
+    }
+
+    addBackButton(layout)
+}
 
 private fun showContactForm() {
     if (!isAuthenticated) {
