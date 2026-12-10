@@ -647,6 +647,7 @@ private fun addText(layout: LinearLayout, text: String, size: Float = 17f) {
         android.widget.Toast.LENGTH_LONG
     ).show()
     }
+
 private fun sendContactMessage(
     name: String,
     email: String,
@@ -655,6 +656,18 @@ private fun sendContactMessage(
 ) {
     lifecycleScope.launch {
         try {
+            val session = supabase.auth.currentSessionOrNull()
+
+            if (session == null) {
+                isAuthenticated = false
+                showMessage(
+                    "Inicia sessão para poderes enviar uma mensagem."
+                )
+                return@launch
+            }
+
+            isAuthenticated = true
+
             supabase.from("contact_messages").insert(
                 ContactMessageInsert(
                     name = name,
@@ -666,13 +679,14 @@ private fun sendContactMessage(
 
             showMessage("Mensagem enviada com sucesso!")
 
-        
-
         } catch (e: Exception) {
-            showMessage("Não foi possível enviar a mensagem: ${e.message}")
+            showMessage(
+                "Não foi possível enviar a mensagem: ${e.message}"
+            )
         }
     }
 }
+
     private fun addBackButton(layout: LinearLayout) {
         addButton(layout, "← ${label("back")}") {
             goBack()
@@ -2028,6 +2042,13 @@ private fun showAdminMessages() {
 }
 
 private fun showContactForm() {
+    if (!isAuthenticated) {
+    showMessage(
+        "Inicia sessão para poderes contactar a administração."
+    )
+    showLoginDialog()
+    return
+    }
     val layout = createScrollLayout()
 
     addTitle(layout, "Contactar a Administração")
