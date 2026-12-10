@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
-import io.github.jan.supabase.postgrest.result.decodeList
+
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
     val name: String,
