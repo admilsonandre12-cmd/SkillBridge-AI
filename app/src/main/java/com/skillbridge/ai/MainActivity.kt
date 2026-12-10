@@ -34,6 +34,8 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.postgrest.result.decodeList
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
     val name: String,
@@ -2023,6 +2025,7 @@ private fun showPartnershipForm() {
     addBackButton(layout)
    }
    
+
 private fun showAdminMessages() {
     val layout = createScrollLayout()
 
@@ -2035,11 +2038,70 @@ private fun showAdminMessages() {
 
     addText(
         layout,
-        "O painel da SkillBridge AI está a funcionar."
+        "Mensagens recebidas pela SkillBridge AI"
     )
+
+    lifecycleScope.launch {
+        try {
+            if (!isAdmin) {
+                showMessage("Acesso reservado ao administrador.")
+                return@launch
+            }
+
+            val messages = supabase
+                .from("contact_messages")
+                .select {
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<ContactMessage>()
+
+            if (messages.isEmpty()) {
+                addText(
+                    layout,
+                    "Ainda não existem mensagens recebidas."
+                )
+            } else {
+                messages.forEach { item ->
+
+                    addText(layout, "Nome: ${item.name}")
+
+                    addText(
+                        layout,
+                        "E-mail: ${item.email}"
+                    )
+
+                    addText(
+                        layout,
+                        "Assunto: ${item.subject}"
+                    )
+
+                    addText(
+                        layout,
+                        "Mensagem: ${item.message}"
+                    )
+
+                    addText(
+                        layout,
+                        "Data de envio: ${item.created_at}"
+                    )
+
+                    addText(
+                        layout,
+                        "────────────────────"
+                    )
+                }
+            }
+
+        } catch (e: Exception) {
+            showMessage(
+                "Erro ao carregar mensagens: ${e.message}"
+            )
+        }
+    }
 
     addBackButton(layout)
 }
+
 
 private fun showContactForm() {
     if (!isAuthenticated) {
