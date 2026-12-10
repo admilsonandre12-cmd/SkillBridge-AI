@@ -2310,6 +2310,7 @@ private fun showAdminMessages() {
 
     addBackButton(layout)
 }
+
 private fun showUserMessages() {
     if (!isAuthenticated) {
         showMessage("Inicia sessão para consultar as tuas mensagens.")
@@ -2349,39 +2350,26 @@ private fun showUserMessages() {
                     order("created_at", Order.DESCENDING)
                 }
                 .decodeList<ContactMessage>()
-                if (messages.any {
-        it.status == "answered" &&
-        !it.admin_reply.isNullOrBlank() &&
-        !it.admin_reply_read
-    }) {
-    supabase
-        .from("contact_messages")
-        .update({
-            set("admin_reply_read", true)
-        }) {
-            filter {
-                eq("user_id", userId)
-                eq("status", "answered")
-                eq("admin_reply_read", false)
-            }
-        }
-
-    refreshUnreadNotificationsCount()
-    renderScreen()
-    return@launch
-                }
 
             if (messages.isEmpty()) {
                 addText(layout, "Ainda não enviaste nenhuma mensagem.")
             } else {
+
                 messages.forEach { item ->
+
                     addTitle(layout, item.subject)
+
                     addText(layout, "Mensagem enviada:")
                     addText(layout, item.message)
 
                     addText(
                         layout,
-                        "Estado: ${if (item.status == "answered") "Respondida" else "Pendente"}"
+                        "Estado: ${
+                            if (item.status == "answered")
+                                "Respondida"
+                            else
+                                "Pendente"
+                        }"
                     )
 
                     if (!item.admin_reply.isNullOrBlank()) {
@@ -2396,15 +2384,57 @@ private fun showUserMessages() {
 
                     addText(layout, "------------------------------")
                 }
+
+                // Marcar como lidas apenas depois de apresentar
+                // as respostas ao utilizador.
+
+                val unreadMessages = messages.filter {
+                    it.status == "answered" &&
+                    !it.admin_reply.isNullOrBlank() &&
+                    !it.admin_reply_read
+                }
+
+                if (unreadMessages.isNotEmpty()) {
+                    try {
+                        unreadMessages.forEach { item ->
+                            supabase
+                                .from("contact_messages")
+                                .update({
+                                    set("admin_reply_read", true)
+                                }) {
+                                    filter {
+                                        eq("id", item.id)
+                                        eq("user_id", userId)
+                                    }
+                                }
+                        }
+
+                        refreshUnreadNotificationsCount()
+
+                    } catch (e: Exception) {
+                        android.util.Log.e(
+                            "SKILLBRIDGE_MESSAGES",
+                            "Erro ao marcar respostas como lidas",
+                            e
+                        )
+                    }
+                }
             }
 
         } catch (e: Exception) {
             showMessage("Erro ao carregar mensagens: ${e.message}")
+
+            android.util.Log.e(
+                "SKILLBRIDGE_MESSAGES",
+                "Erro ao consultar mensagens do utilizador",
+                e
+            )
         }
     }
 
     addBackButton(layout)
 }
+
 private fun showNotifications() {
     if (!isAuthenticated) {
         showMessage("Inicia sessão para consultar as tuas notificações.")
