@@ -55,7 +55,8 @@ private data class ContactMessage(
     val user_id: String? = null,
     val admin_reply: String? = null,
     val replied_at: String? = null,
-    val status: String = "pending"
+val admin_reply_read: Boolean = false,
+val status: String = "pending"
 )
 class MainActivity : ComponentActivity() {
 
@@ -295,6 +296,17 @@ isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
         }
 
         authReady = true
+        if (isAuthenticated) {
+    try {
+        refreshUnreadNotificationsCount()
+    } catch (e: Exception) {
+        android.util.Log.e(
+            "SKILLBRIDGE_NOTIFICATIONS",
+            "Erro ao actualizar notificações",
+            e
+        )
+    }
+        }
 android.widget.Toast.makeText(
     this@MainActivity,
     "Sessão: $isAuthenticated | Administrador: $isAdmin",
@@ -314,6 +326,54 @@ android.widget.Toast.makeText(
         }
     }
 }
+    override fun onResume() {
+    super.onResume()
+
+    if (authReady && isAuthenticated) {
+        lifecycleScope.launch {
+            try {
+                refreshUnreadNotificationsCount()
+                renderScreen()
+            } catch (e: Exception) {
+                android.util.Log.e(
+                    "SKILLBRIDGE_NOTIFICATIONS",
+                    "Erro ao actualizar o contador",
+                    e
+                )
+            }
+        }
+    }
+    }
+    
+private suspend fun refreshUnreadNotificationsCount() {
+    if (!isAuthenticated) {
+        unreadNotificationsCount = 0
+        return
+    }
+
+    val session = supabase.auth.currentSessionOrNull()
+
+    val userId = session?.user?.id ?: run {
+        unreadNotificationsCount = 0
+        return
+    }
+
+    val messages = supabase
+        .from("contact_messages")
+        .select {
+            filter {
+                eq("user_id", userId)
+                eq("admin_reply_read", false)
+            }
+        }
+        .decodeList<ContactMessage>()
+
+    unreadNotificationsCount = messages.count {
+        !it.admin_reply.isNullOrBlank() &&
+        it.status == "answered"
+    }
+}
+
 
     override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
@@ -2289,6 +2349,27 @@ private fun showUserMessages() {
                     order("created_at", Order.DESCENDING)
                 }
                 .decodeList<ContactMessage>()
+                if (messages.any {
+        it.status == "answered" &&
+        !it.admin_reply.isNullOrBlank() &&
+        !it.admin_reply_read
+    }) {
+    supabase
+        .from("contact_messages")
+        .update({
+            set("admin_reply_read", true)
+        }) {
+            filter {
+                eq("user_id", userId)
+                eq("status", "answered")
+                eq("admin_reply_read", false)
+            }
+        }
+
+    refreshUnreadNotificationsCount()
+    renderScreen()
+    return@launch
+                }
 
             if (messages.isEmpty()) {
                 addText(layout, "Ainda não enviaste nenhuma mensagem.")
