@@ -966,6 +966,11 @@ private fun showHome() {
     addButton(layout, "🌐 Alterar idioma") {
         navigateTo(Screen.SETTINGS)
     }
+    if (isAuthenticated) {
+    addButton(layout, "💬 As minhas mensagens") {
+        navigateTo(Screen.USER_MESSAGES)
+    }
+    }
     if (isAdmin) {
     addButton(layout, "🔒 Administração — Mensagens") {
         navigateTo(Screen.ADMIN_MESSAGES)
