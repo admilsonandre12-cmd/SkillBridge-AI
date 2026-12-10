@@ -274,9 +274,15 @@ isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
     "SKILLBRIDGE_ADMIN",
     "Sessão: ${session != null} | Administrador: $isAdmin"
 )
-        } catch (_: Exception) {
-            isAuthenticated = false
-            isAdmin = false
+        } catch (e: Exception) {
+    isAuthenticated = false
+    isAdmin = false
+
+    android.util.Log.e(
+        "SKILLBRIDGE_ADMIN",
+        "Erro ao recuperar sessão do Supabase",
+        e
+    )
         }
 
         authReady = true
@@ -1512,9 +1518,22 @@ private fun showLoginDialog() {
                             this.password = pass
                         }
 
-                        isAuthenticated = true
                         val session = supabase.auth.currentSessionOrNull()
-isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
+
+isAuthenticated = session != null
+
+isAdmin = session?.user?.id ==
+    "4e720742-f7d9-4c77-9334-d3fea7338665"
+
+android.util.Log.d(
+    "SKILLBRIDGE_ADMIN",
+    "Após login — UID: ${session?.user?.id} | Administrador: $isAdmin"
+)
+
+if (session == null) {
+    showAuthMessage("O início de sessão não devolveu uma sessão válida.")
+    return@launch
+}
                         authReady = true
                         dialog.dismiss()
                         renderScreen()
