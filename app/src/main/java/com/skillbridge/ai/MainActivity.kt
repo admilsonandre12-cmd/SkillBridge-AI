@@ -2093,9 +2093,20 @@ private fun showAdminMessages() {
             }
 
         } catch (e: Exception) {
-            showMessage(
-                "Erro ao carregar mensagens: ${e.message}"
-            )
+
+    android.util.Log.e(
+        "SKILLBRIDGE_MESSAGES",
+        "Erro ao consultar contact_messages",
+        e
+    )
+
+    AlertDialog.Builder(this)
+        .setTitle("Erro ao carregar mensagens")
+        .setMessage(
+            e.message ?: e.toString()
+        )
+        .setPositiveButton("OK", null)
+        .show()
         }
     }
 
