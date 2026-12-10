@@ -2025,8 +2025,6 @@ private fun showAdminMessages() {
     )
 
     addBackButton(layout)
-
-    setContentView(layout)
 }
 
 private fun showContactForm() {
