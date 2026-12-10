@@ -45,7 +45,7 @@ private data class ContactMessageInsert(
 )
 @kotlinx.serialization.Serializable
 private data class ContactMessage(
-    val id: String,
+    val id: Int,
     val name: String,
     val email: String,
     val subject: String,
