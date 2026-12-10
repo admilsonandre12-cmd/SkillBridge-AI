@@ -1154,6 +1154,11 @@ private fun showHome() {
         addButton(layout, "💬 As minhas mensagens") {
     navigateTo(Screen.USER_MESSAGES)
         }
+        if (isAdmin) {
+    addButton(layout, "📥 Mensagens recebidas") {
+        navigateTo(Screen.ADMIN_MESSAGES)
+    }
+        }
 
         addButton(layout, "🔐 A minha conta") {
             navigateTo(Screen.ACCOUNT)
