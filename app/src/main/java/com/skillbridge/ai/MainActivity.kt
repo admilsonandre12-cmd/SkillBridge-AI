@@ -82,6 +82,7 @@ private val authRedirectUrl = "skillbridge://auth-callback"
     private var isAuthenticated = false
     private var isAdmin = false
     private var authReady = false
+    private var unreadNotificationsCount = 0
 
     private enum class Screen {
         HOME, DASHBOARD, LEARNING, COURSE,
@@ -89,7 +90,7 @@ private val authRedirectUrl = "skillbridge://auth-callback"
         OPPORTUNITIES, ASSISTANT, SETTINGS,
         EMPLOYMENT, SCHOLARSHIPS, TRAINING,
         REMOTE_WORK, ACCOUNT, ABOUT, CONTACT, ADMIN_MESSAGES,
-USER_MESSAGES
+USER_MESSAGES, NOTIFICATIONS
     }
 
     private var currentScreen = Screen.HOME
@@ -450,6 +451,80 @@ private fun criarBotao(texto: String, acao: () -> Unit): Button {
     }
 }
 
+private fun criarBotaoNotificacoes(): android.widget.FrameLayout {
+    val container = android.widget.FrameLayout(this)
+
+    val temNotificacoes = unreadNotificationsCount > 0
+
+    val sino = TextView(this).apply {
+        text = "🔔"
+        textSize = 23f
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(
+                if (temNotificacoes) {
+                    Color.rgb(36, 99, 235)
+                } else {
+                    Color.rgb(16, 43, 80)
+                }
+            )
+            cornerRadius = dp(14).toFloat()
+        }
+
+        setPadding(dp(12), 0, dp(12), 0)
+        minWidth = dp(48)
+        minimumHeight = dp(48)
+        contentDescription = "Notificações"
+        setOnClickListener {
+            navigateTo(Screen.NOTIFICATIONS)
+        }
+    }
+
+    container.addView(
+        sino,
+        android.widget.FrameLayout.LayoutParams(
+            dp(52),
+            dp(52)
+        )
+    )
+
+    if (temNotificacoes) {
+        val contador = TextView(this).apply {
+            text = if (unreadNotificationsCount > 99) {
+                "99+"
+            } else {
+                unreadNotificationsCount.toString()
+            }
+
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(220, 38, 38))
+                cornerRadius = dp(20).toFloat()
+            }
+
+            setPadding(dp(5), 0, dp(5), 0)
+        }
+
+        val contadorParams =
+            android.widget.FrameLayout.LayoutParams(
+                dp(25),
+                dp(22),
+                Gravity.TOP or Gravity.END
+            )
+
+        container.addView(contador, contadorParams)
+    }
+
+    return container
+}
+
+
 
     private fun label(key: String): String {
         val tag = resources.configuration.locales[0].toLanguageTag()
@@ -540,12 +615,15 @@ private fun addMenuBar(layout: LinearLayout) {
         setTypeface(null, android.graphics.Typeface.BOLD)
     }
 
-    val menuButton = criarBotao("☰ Menu") {
-        showMainMenu()
-    }
+    val notificationButton = criarBotaoNotificacoes()
+
+val menuButton = criarBotao("☰ Menu") {
+    showMainMenu()
+}
 
     bar.addView(brand, LinearLayout.LayoutParams(0, dp(52), 1f))
-    bar.addView(menuButton)
+bar.addView(notificationButton)
+bar.addView(menuButton)
 
     val barParams = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -735,6 +813,7 @@ private fun sendContactMessage(
             Screen.ABOUT -> showAbout()
             Screen.CONTACT -> showContact()
             Screen.USER_MESSAGES -> showUserMessages()
+            Screen.NOTIFICATIONS -> showNotifications()
             Screen.ADMIN_MESSAGES -> {
     try {
         if (isAdmin) {
@@ -2242,6 +2321,29 @@ private fun showUserMessages() {
             showMessage("Erro ao carregar mensagens: ${e.message}")
         }
     }
+
+    addBackButton(layout)
+}
+private fun showNotifications() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para consultar as tuas notificações.")
+        showLoginDialog()
+        return
+    }
+
+    val layout = createScrollLayout()
+
+    addTitle(layout, "🔔 Notificações")
+
+    addText(
+        layout,
+        "Aqui encontrarás avisos importantes da SkillBridge AI, incluindo respostas da administração e futuras actualizações."
+    )
+
+    addText(
+        layout,
+        "Ainda estamos a preparar o teu centro de notificações."
+    )
 
     addBackButton(layout)
 }
