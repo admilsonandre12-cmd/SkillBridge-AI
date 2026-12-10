@@ -41,7 +41,8 @@ private data class ContactMessageInsert(
     val name: String,
     val email: String,
     val subject: String,
-    val message: String
+    val message: String,
+    val user_id: String
 )
 @kotlinx.serialization.Serializable
 private data class ContactMessage(
@@ -50,7 +51,11 @@ private data class ContactMessage(
     val email: String,
     val subject: String,
     val message: String,
-    val created_at: String
+    val created_at: String,
+    val user_id: String? = null,
+    val admin_reply: String? = null,
+    val replied_at: String? = null,
+    val status: String = "pending"
 )
 class MainActivity : ComponentActivity() {
 
@@ -675,7 +680,8 @@ private fun sendContactMessage(
                     name = name,
                     email = email,
                     subject = subject,
-                    message = message
+                    message = message,
+                    user_id = session.user.id
                 )
             )
 
@@ -2056,57 +2062,99 @@ private fun showAdminMessages() {
                 .decodeList<ContactMessage>()
 
             if (messages.isEmpty()) {
-                addText(
-                    layout,
-                    "Ainda não existem mensagens recebidas."
-                )
+                addText(layout, "Ainda não existem mensagens recebidas.")
             } else {
                 messages.forEach { item ->
 
                     addText(layout, "Nome: ${item.name}")
+                    addText(layout, "E-mail: ${item.email}")
+                    addText(layout, "Assunto: ${item.subject}")
+                    addText(layout, "Mensagem: ${item.message}")
+                    addText(layout, "Data de envio: ${item.created_at}")
 
-                    addText(
-                        layout,
-                        "E-mail: ${item.email}"
-                    )
+                    if (!item.admin_reply.isNullOrBlank()) {
+                        addText(layout, "Resposta enviada:")
+                        addText(layout, item.admin_reply!!)
+                    }
 
-                    addText(
-                        layout,
-                        "Assunto: ${item.subject}"
-                    )
+                    val replyField = EditText(this@MainActivity).apply {
+                        hint = "Escreve a tua resposta..."
+                        textSize = 16f
+                        minLines = 3
+                        maxLines = 6
+                        gravity = Gravity.TOP
+                        inputType =
+                            InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    }
 
-                    addText(
-                        layout,
-                        "Mensagem: ${item.message}"
-                    )
+                    layout.addView(replyField)
 
-                    addText(
-                        layout,
-                        "Data de envio: ${item.created_at}"
-                    )
+                    val replyButton = Button(this@MainActivity).apply {
+                        text = "Enviar resposta"
+                    }
 
-                    addText(
-                        layout,
-                        "────────────────────"
-                    )
+                    layout.addView(replyButton)
+
+                    replyButton.setOnClickListener {
+                        val replyText =
+                            replyField.text.toString().trim()
+
+                        if (replyText.isBlank()) {
+                            showMessage("Escreve uma resposta primeiro.")
+                            return@setOnClickListener
+                        }
+
+                        lifecycleScope.launch {
+                            try {
+                                if (!isAdmin) {
+                                    showMessage("Acesso reservado ao administrador.")
+                                    return@launch
+                                }
+
+                                supabase
+                                    .from("contact_messages")
+                                    .update({
+                                        set("admin_reply", replyText)
+                                        set(
+                                            "replied_at",
+                                            java.time.Instant.now().toString()
+                                        )
+                                        set("status", "answered")
+                                    }) {
+                                        filter {
+                                            eq("id", item.id)
+                                        }
+                                    }
+
+                                showMessage("Resposta enviada com sucesso!")
+
+                                showAdminMessages()
+
+                            } catch (e: Exception) {
+                                showMessage(
+                                    "Erro ao enviar resposta: ${e.message}"
+                                )
+                            }
+                        }
+                    }
+
+                    addText(layout, "────────────────────")
                 }
             }
 
         } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_MESSAGES",
+                "Erro ao consultar contact_messages",
+                e
+            )
 
-    android.util.Log.e(
-        "SKILLBRIDGE_MESSAGES",
-        "Erro ao consultar contact_messages",
-        e
-    )
-
-    AlertDialog.Builder(this@MainActivity)
-        .setTitle("Erro ao carregar mensagens")
-        .setMessage(
-            e.message ?: e.toString()
-        )
-        .setPositiveButton("OK", null)
-        .show()
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Erro ao carregar mensagens")
+                .setMessage(e.message ?: e.toString())
+                .setPositiveButton("OK", null)
+                .show()
         }
     }
 
