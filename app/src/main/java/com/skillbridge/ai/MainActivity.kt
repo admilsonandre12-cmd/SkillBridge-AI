@@ -711,14 +711,31 @@ private fun sendContactMessage(
             Screen.ABOUT -> showAbout()
             Screen.CONTACT -> showContact()
             Screen.ADMIN_MESSAGES -> {
-    if (isAdmin) {
-        showAdminMessages()
-    } else {
-        showHome()
+    try {
+        if (isAdmin) {
+            showAdminMessages()
+        } else {
+            android.widget.Toast.makeText(
+                this,
+                "Acesso de administrador não autorizado.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            showHome()
+        }
+    } catch (e: Exception) {
+        android.util.Log.e(
+            "SKILLBRIDGE_ADMIN",
+            "Erro ao abrir painel de administração",
+            e
+        )
+
+        android.widget.Toast.makeText(
+            this,
+            "Erro: ${e.javaClass.simpleName}\n${e.message}",
+            android.widget.Toast.LENGTH_LONG
+        ).show()
     }
             }
-        }
-    }
 
 private fun showWelcomeScreen() {
     val layout = LinearLayout(this).apply {
