@@ -1524,6 +1524,11 @@ isAuthenticated = session != null
 
 isAdmin = session?.user?.id ==
     "4e720742-f7d9-4c77-9334-d3fea7338665"
+                       android.widget.Toast.makeText(
+    this@MainActivity,
+    "UID: ${session?.user?.id}\nAdministrador: $isAdmin",
+    android.widget.Toast.LENGTH_LONG
+).show() 
 
 android.util.Log.d(
     "SKILLBRIDGE_ADMIN",
