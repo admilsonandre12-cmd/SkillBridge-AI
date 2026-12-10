@@ -2100,7 +2100,7 @@ private fun showAdminMessages() {
         e
     )
 
-    AlertDialog.Builder(this)
+    AlertDialog.Builder(this@MainActivity)
         .setTitle("Erro ao carregar mensagens")
         .setMessage(
             e.message ?: e.toString()
