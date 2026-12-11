@@ -41,6 +41,7 @@ import android.graphics.BitmapFactory
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.net.URL
 
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
@@ -368,6 +369,41 @@ android.widget.Toast.makeText(
         }
     }
     }
+    
+private fun loadAvatar(
+    userId: String,
+    imageView: ImageView
+) {
+    if (userId.isBlank()) return
+
+    lifecycleScope.launch {
+        try {
+            val bitmap = withContext(Dispatchers.IO) {
+                val path = "$userId/avatar.jpg"
+
+                val imageUrl = supabase.storage
+                    .from("avatars")
+                    .publicUrl(path)
+
+                URL(imageUrl).openStream().use {
+                    BitmapFactory.decodeStream(it)
+                }
+            }
+
+            if (bitmap != null) {
+                imageView.setImageBitmap(bitmap)
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_AVATAR",
+                "Erro ao carregar fotografia",
+                e
+            )
+        }
+    }
+}
+
     
 private suspend fun refreshUnreadNotificationsCount() {
     if (!isAuthenticated) {
@@ -1701,6 +1737,19 @@ private fun showProfile() {
         addBackButton(layout)
         return
     }
+    val profileImageView = ImageView(this).apply {
+    layoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        dp(180)
+    ).apply {
+        setMargins(0, dp(16), 0, dp(12))
+    }
+
+    scaleType = ImageView.ScaleType.CENTER_CROP
+    setBackgroundColor(Color.LTGRAY)
+}
+
+layout.addView(profileImageView)
 
     // Fotografia de perfil
     addButton(layout, "📷 Alterar fotografia") {
@@ -1730,6 +1779,9 @@ private fun showProfile() {
             }
 
             val user = session.user
+            user?.id?.let {
+    loadAvatar(it, profileImageView)
+            }
 
             val firstName = user?.userMetadata
                 ?.get("first_name")
