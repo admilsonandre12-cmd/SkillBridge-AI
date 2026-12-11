@@ -2325,7 +2325,7 @@ private fun showUserMessages() {
 
     val layout = createScrollLayout()
 
-    addTitle(layout, "💬 As minhas mensagens")
+    addTitle(layout, "📥 Mensagens recebidas")
 
     addText(
         layout,
