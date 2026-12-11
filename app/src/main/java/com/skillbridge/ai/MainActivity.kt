@@ -36,6 +36,11 @@ import io.github.jan.supabase.postgrest.query.Order
 import android.net.Uri
 import android.widget.ImageView
 import io.github.jan.supabase.storage.Storage
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
@@ -445,6 +450,61 @@ private suspend fun refreshUnreadNotificationsCount() {
         outState.putStringArrayList("completed", ArrayList(completedLessons))
         super.onSaveInstanceState(outState)
     }
+    private val avatarPicker =
+    registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+
+        if (uri != null) {
+            uploadAvatar(uri)
+        }
+    }
+
+private fun chooseAvatar() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para alterar a fotografia.")
+        return
+    }
+
+    avatarPicker.launch("image/*")
+}
+
+private fun uploadAvatar(uri: android.net.Uri) {
+
+    lifecycleScope.launch {
+        try {
+            val user = supabase.auth.currentUserOrNull()
+
+            if (user == null) {
+                showMessage("Inicia sessão primeiro.")
+                return@launch
+            }
+
+            val imageBytes = contentResolver.openInputStream(uri)
+                ?.use { it.readBytes() }
+                ?: throw Exception("Não foi possível ler a fotografia.")
+
+            val fileName = "${user.id}/avatar.jpg"
+
+            supabase.storage
+                .from("avatars")
+                .upload(
+                    path = fileName,
+                    data = imageBytes,
+                    upsert = true
+                )
+
+            showMessage("Fotografia enviada com sucesso!")
+
+            showProfile()
+
+        } catch (e: Exception) {
+            showMessage(
+                "Erro ao enviar fotografia: ${e.message}"
+            )
+        }
+    }
+}
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
@@ -1615,6 +1675,7 @@ private fun showAccount() {
     addBackButton(layout)
 }
 
+
 private fun showProfile() {
 
     val layout = createScrollLayout()
@@ -1641,28 +1702,10 @@ private fun showProfile() {
         return
     }
 
-    // Fotografia do perfil
-profileImageView = ImageView(this).apply {
-    layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        dp(180)
-    ).apply {
-        setMargins(0, dp(16), 0, dp(12))
+    // Fotografia de perfil
+    addButton(layout, "📷 Alterar fotografia") {
+        chooseAvatar()
     }
-
-    scaleType = ImageView.ScaleType.CENTER_CROP
-    setBackgroundColor(Color.LTGRAY)
-
-    selectedProfileImageUri?.let {
-        setImageURI(it)
-    }
-}
-
-layout.addView(profileImageView)
-
-addButton(layout, "📷 Escolher fotografia") {
-    profileImagePicker.launch("image/*")
-}
 
     val loadingText = TextView(this).apply {
         text = "A carregar os teus dados..."
@@ -1681,7 +1724,8 @@ addButton(layout, "📷 Escolher fotografia") {
 
             if (session == null) {
                 isAuthenticated = false
-                loadingText.text = "A tua sessão terminou. Inicia sessão novamente."
+                loadingText.text =
+                    "A tua sessão terminou. Inicia sessão novamente."
                 return@launch
             }
 
@@ -1710,11 +1754,8 @@ addButton(layout, "📷 Escolher fotografia") {
             loadingText.text = ""
 
             addText(layout, "👤 Dados pessoais")
-
             addText(layout, "Primeiro nome: $firstName")
-
             addText(layout, "Último nome: $lastName")
-
             addText(layout, "📧 Email: $email")
 
             addText(
@@ -1739,6 +1780,7 @@ addButton(layout, "📷 Escolher fotografia") {
         }
     }
 }
+
 
 private val profileImagePicker =
     registerForActivityResult(
