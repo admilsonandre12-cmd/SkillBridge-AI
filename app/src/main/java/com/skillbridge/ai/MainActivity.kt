@@ -2329,7 +2329,7 @@ private fun showUserMessages() {
 
     addText(
         layout,
-        "Consulta as mensagens que enviaste e as respostas da administração."
+        "Consulta as mensagens e notificações recebidas da administração."
     )
 
     lifecycleScope.launch {
@@ -2357,7 +2357,7 @@ private fun showUserMessages() {
                 .decodeList<ContactMessage>()
 
             if (messages.isEmpty()) {
-                addText(layout, "Ainda não enviaste nenhuma mensagem.")
+                addText(layout, "Ainda não recebeste nenhuma mensagem.")
             } else {
 
                 messages.forEach { item ->
