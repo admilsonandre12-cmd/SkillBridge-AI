@@ -2789,6 +2789,7 @@ private fun showUserMessages() {
     addBackButton(layout)
 }
 
+
 private fun showNotifications() {
     if (!isAuthenticated) {
         showMessage("Inicia sessão para consultar as tuas notificações.")
@@ -2798,20 +2799,99 @@ private fun showNotifications() {
 
     val layout = createScrollLayout()
 
-    addTitle(layout, "🔔 Notificações")
+    addTitle(layout, "🔔 Centro de Notificações")
 
     addText(
         layout,
-        "Aqui encontrarás avisos importantes da SkillBridge AI, incluindo respostas da administração e futuras actualizações."
+        "Aqui encontrarás as respostas da administração e os avisos importantes da SkillBridge AI."
     )
 
-    addText(
-        layout,
-        "Ainda estamos a preparar o teu centro de notificações."
-    )
+    lifecycleScope.launch {
+        try {
+            val session = supabase.auth.currentSessionOrNull()
+
+            val userId = session?.user?.id
+                ?: throw IllegalStateException("Sessão não encontrada.")
+
+            val messages = supabase
+                .from("contact_messages")
+                .select {
+                    filter {
+                        eq("user_id", userId)
+                    }
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<ContactMessage>()
+
+            val notifications = messages.filter {
+                !it.admin_reply.isNullOrBlank() &&
+                it.status == "answered"
+            }
+
+            if (notifications.isEmpty()) {
+                addText(
+                    layout,
+                    "Ainda não tens notificações. Quando a administração responder às tuas mensagens, encontrarás aqui as respostas."
+                )
+            } else {
+                notifications.forEach { item ->
+
+                    val unread = !item.admin_reply_read
+
+                    addTitle(
+                        layout,
+                        if (unread) "🔴 Nova resposta" else "✓ Resposta recebida"
+                    )
+
+                    addText(layout, "Assunto: ${item.subject}")
+
+                    addText(layout, "Resposta da administração:")
+                    addText(layout, item.admin_reply!!)
+
+                    addText(
+                        layout,
+                        "Data: ${item.replied_at ?: item.created_at}"
+                    )
+
+                    addText(layout, "────────────────────")
+                }
+
+                val unreadMessages = notifications.filter {
+                    !it.admin_reply_read
+                }
+
+                unreadMessages.forEach { item ->
+                    supabase
+                        .from("contact_messages")
+                        .update({
+                            set("admin_reply_read", true)
+                        }) {
+                            filter {
+                                eq("id", item.id)
+                                eq("user_id", userId)
+                            }
+                        }
+                }
+
+                refreshUnreadNotificationsCount()
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_NOTIFICATIONS",
+                "Erro ao carregar notificações",
+                e
+            )
+
+            showMessage(
+                "Não foi possível carregar as notificações: ${e.message}"
+            )
+        }
+    }
 
     addBackButton(layout)
 }
+
 
 private fun showContactForm() {
     if (!isAuthenticated) {
