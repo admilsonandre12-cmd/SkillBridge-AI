@@ -85,20 +85,7 @@ private var selectedProfileImageUri: Uri? = null
     private val branco = Color.WHITE
     private val cinzento = Color.LTGRAY
 
-    private val supabase = createSupabaseClient(
-    supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
-    supabaseKey = "sb_publishable_Zd52Z6UfjVqCAFjtZHxFlQ_J5K_RV13"
-) {
-    install(Auth) {
-        host = "auth-callback"
-        scheme = "skillbridge"
-        flowType = FlowType.PKCE
-    }
-
-    install(Postgrest)
-    
 private val supabase = createSupabaseClient(
-    private val supabase = createSupabaseClient(
     supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
     supabaseKey = "sb_publishable_Zd52Z6UfjVqCAFjtZHxFlQ_J5K_RV13"
 ) {
@@ -110,7 +97,7 @@ private val supabase = createSupabaseClient(
 
     install(Postgrest)
     install(Storage)
-    }
+}
 
 
 private val authRedirectUrl = "skillbridge://auth-callback"
@@ -1726,8 +1713,6 @@ private fun showAccount() {
 private fun showProfile() {
 
     val layout = createScrollLayout()
-
-    addTitle(layout, "👤 O meu perfil")
 
     if (!authReady) {
         addText(layout, "A verificar a tua conta...")
