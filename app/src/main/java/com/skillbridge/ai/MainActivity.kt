@@ -368,10 +368,16 @@ android.widget.Toast.makeText(
     }
     }
     
+
 private fun loadAvatar(
     userId: String,
     imageView: ImageView
 ) {
+    // Mostrar imagem padrão imediatamente
+    imageView.setImageResource(
+        R.drawable.avatar_default
+    )
+
     if (userId.isBlank()) return
 
     lifecycleScope.launch {
@@ -401,6 +407,7 @@ private fun loadAvatar(
         }
     }
 }
+
 
     
 private suspend fun refreshUnreadNotificationsCount() {
