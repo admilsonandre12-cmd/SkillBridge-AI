@@ -1453,7 +1453,45 @@ private fun showHome() {
                 showChangePasswordDialog()
             }
 
-            addButton(layout, "🚪 Terminar sessão") {
+            
+addButton(layout, "🚪 Terminar sessão") {
+
+    android.app.AlertDialog.Builder(this@MainActivity)
+        .setTitle("Terminar sessão")
+        .setMessage(
+            "Tens a certeza de que pretendes terminar a sessão?"
+        )
+        .setNegativeButton("Cancelar") { dialog, _ ->
+            dialog.dismiss()
+        }
+        .setPositiveButton("OK") { _, _ ->
+
+            lifecycleScope.launch {
+                try {
+                    supabase.auth.signOut()
+
+                    isAuthenticated = false
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Sessão terminada.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    renderScreen()
+
+                } catch (e: Exception) {
+
+                    showAuthMessage(
+                        "Não foi possível terminar a sessão: ${e.message}"
+                    )
+                }
+            }
+        }
+        .setCancelable(true)
+        .show()
+}
+
                 lifecycleScope.launch {
                     try {
                         supabase.auth.signOut()
