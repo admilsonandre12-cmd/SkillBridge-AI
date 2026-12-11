@@ -520,12 +520,13 @@ private fun uploadAvatar(uri: android.net.Uri) {
             val fileName = "${user.id}/avatar.jpg"
 
             supabase.storage
-                .from("avatars")
-                .upload(
-                    path = fileName,
-                    data = imageBytes,
-                    upsert = true
-                )
+    .from("avatars")
+    .upload(
+        path = fileName,
+        data = imageBytes
+    ) {
+        upsert = true
+    }
 
             showMessage("Fotografia enviada com sucesso!")
 
