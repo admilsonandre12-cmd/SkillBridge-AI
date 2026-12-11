@@ -36,6 +36,7 @@ import io.github.jan.supabase.postgrest.query.Order
 import android.net.Uri
 import android.widget.ImageView
 import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.storage.storage
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.io.ByteArrayOutputStream
