@@ -86,12 +86,13 @@ private val authRedirectUrl = "skillbridge://auth-callback"
     private var unreadNotificationsCount = 0
 
     private enum class Screen {
-        HOME, DASHBOARD, LEARNING, COURSE,
-        MODULE, LESSON, QUIZ,
-        OPPORTUNITIES, ASSISTANT, SETTINGS,
-        EMPLOYMENT, SCHOLARSHIPS, TRAINING,
-        REMOTE_WORK, ACCOUNT, ABOUT, CONTACT, ADMIN_MESSAGES,
-USER_MESSAGES, NOTIFICATIONS
+    HOME, DASHBOARD, LEARNING, COURSE,
+    MODULE, LESSON, QUIZ,
+    OPPORTUNITIES, ASSISTANT, SETTINGS,
+    EMPLOYMENT, SCHOLARSHIPS, TRAINING,
+    REMOTE_WORK, ACCOUNT, PROFILE,
+    ABOUT, CONTACT, ADMIN_MESSAGES,
+    USER_MESSAGES, NOTIFICATIONS
     }
 
     private var currentScreen = Screen.HOME
@@ -870,6 +871,7 @@ private fun sendContactMessage(
                 "Oportunidades de trabalho remoto e colaboração internacional."
             )
             Screen.ACCOUNT -> showAccount()
+            Screen.PROFILE -> showProfile()
             Screen.ABOUT -> showAbout()
             Screen.CONTACT -> showContact()
             Screen.USER_MESSAGES -> showUserMessages()
@@ -1106,6 +1108,11 @@ private fun showHome() {
         navigateTo(Screen.SETTINGS)
     }
     if (isAuthenticated) {
+
+    addButton(layout, "👤 O meu perfil") {
+        navigateTo(Screen.PROFILE)
+    }
+
     addButton(layout, "📥 Mensagens recebidas") {
         navigateTo(Screen.USER_MESSAGES)
     }
@@ -1589,6 +1596,114 @@ private fun showAccount() {
 
     addBackButton(layout)
 }
+
+private fun showProfile() {
+
+    val layout = createScrollLayout()
+
+    addTitle(layout, "👤 O meu perfil")
+
+    if (!authReady) {
+        addText(layout, "A verificar a tua conta...")
+        addBackButton(layout)
+        return
+    }
+
+    if (!isAuthenticated) {
+        addText(
+            layout,
+            "Inicia sessão para consultar os teus dados pessoais."
+        )
+
+        addButton(layout, "🔑 Iniciar sessão") {
+            showLoginDialog()
+        }
+
+        addBackButton(layout)
+        return
+    }
+
+    addText(
+        layout,
+        "Aqui podes consultar os dados da tua conta SkillBridge AI."
+    )
+
+    val loadingText = TextView(this).apply {
+        text = "A carregar os teus dados..."
+        textSize = 15f
+        setTextColor(Color.DKGRAY)
+        setPadding(0, dp(16), 0, dp(16))
+    }
+
+    layout.addView(loadingText)
+
+    addBackButton(layout)
+
+    lifecycleScope.launch {
+        try {
+            val session = supabase.auth.currentSessionOrNull()
+
+            if (session == null) {
+                isAuthenticated = false
+                loadingText.text = "A tua sessão terminou. Inicia sessão novamente."
+                return@launch
+            }
+
+            val user = session.user
+
+            val firstName = user?.userMetadata
+                ?.get("first_name")
+                ?.toString()
+                ?.removeSurrounding("\"")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: "Não indicado"
+
+            val lastName = user?.userMetadata
+                ?.get("last_name")
+                ?.toString()
+                ?.removeSurrounding("\"")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: "Não indicado"
+
+            val email = user?.email
+                ?.takeIf { it.isNotBlank() }
+                ?: "Não disponível"
+
+            loadingText.text = ""
+
+            addText(layout, "👤 Dados pessoais")
+
+            addText(layout, "Primeiro nome: $firstName")
+
+            addText(layout, "Último nome: $lastName")
+
+            addText(layout, "📧 Email: $email")
+
+            addText(
+                layout,
+                "🔒 A tua palavra-passe está protegida e nunca será apresentada nesta página."
+            )
+
+            addButton(layout, "🔑 Alterar palavra-passe") {
+                showChangePasswordDialog()
+            }
+
+        } catch (e: Exception) {
+
+            android.util.Log.e(
+                "SKILLBRIDGE_PROFILE",
+                "Erro ao carregar o perfil",
+                e
+            )
+
+            loadingText.text =
+                "Não foi possível carregar os teus dados. Tenta novamente."
+        }
+    }
+}
+
 
 
     private fun createAuthField(
