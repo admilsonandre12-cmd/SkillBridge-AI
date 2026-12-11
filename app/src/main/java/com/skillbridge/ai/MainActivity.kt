@@ -1499,7 +1499,7 @@ private fun showAccount() {
                 val session = supabase.auth.currentSessionOrNull()
                     ?: return@launch
 
-                val firstName = session.user.userMetadata
+                val firstName = session.user?.userMetadata
                     ?.get("first_name")
                     ?.toString()
                     ?.trim()
