@@ -35,6 +35,7 @@ import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
 import android.net.Uri
 import android.widget.ImageView
+import io.github.jan.supabase.storage.Storage
 
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
@@ -79,6 +80,20 @@ private var selectedProfileImageUri: Uri? = null
     }
 
     install(Postgrest)
+    private val supabase = createSupabaseClient(
+    supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
+    supabaseKey = "A_TUA_CHAVE_PUBLICAVEL"
+) {
+    install(Auth) {
+        host = "auth-callback"
+        scheme = "skillbridge"
+        flowType = FlowType.PKCE
+    }
+
+    install(Postgrest)
+
+    install(Storage)
+    }
 }
 
 private val authRedirectUrl = "skillbridge://auth-callback"
