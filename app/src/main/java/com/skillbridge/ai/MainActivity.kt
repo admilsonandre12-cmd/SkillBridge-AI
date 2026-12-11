@@ -96,9 +96,11 @@ private var selectedProfileImageUri: Uri? = null
     }
 
     install(Postgrest)
+    
+private val supabase = createSupabaseClient(
     private val supabase = createSupabaseClient(
     supabaseUrl = "https://yncxhiemdxsiucmacmog.supabase.co",
-    supabaseKey = "A_TUA_CHAVE_PUBLICAVEL"
+    supabaseKey = "sb_publishable_Zd52Z6UfjVqCAFjtZHxFlQ_J5K_RV13"
 ) {
     install(Auth) {
         host = "auth-callback"
@@ -107,10 +109,9 @@ private var selectedProfileImageUri: Uri? = null
     }
 
     install(Postgrest)
-
     install(Storage)
     }
-}
+
 
 private val authRedirectUrl = "skillbridge://auth-callback"
     
