@@ -491,15 +491,6 @@ private suspend fun refreshUnreadNotificationsCount() {
         outState.putStringArrayList("completed", ArrayList(completedLessons))
         super.onSaveInstanceState(outState)
     }
-    private val avatarPicker =
-    registerForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.GetContent()
-    ) { uri ->
-
-        if (uri != null) {
-            uploadAvatar(uri)
-        }
-    }
 
 private fun chooseAvatar() {
     if (!isAuthenticated) {
