@@ -1435,101 +1435,153 @@ private fun showHome() {
     }
 
     // Ecrã de conta e autenticação Supabase.
-    private fun showAccount() {
-        val layout = createScrollLayout()
+    
+private fun showAccount() {
+    val layout = createScrollLayout()
 
-        addTitle(layout, "🔐 A tua conta")
+    addTitle(layout, "🔐 A tua conta")
 
-        if (!authReady) {
-            addText(layout, "A verificar o estado da tua conta...")
-            addBackButton(layout)
-            return
+    if (!authReady) {
+        addText(layout, "A verificar o estado da tua conta...")
+        addBackButton(layout)
+        return
+    }
+
+    if (isAuthenticated) {
+
+        // PAINEL DE BOAS-VINDAS
+        val welcomeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(235, 243, 255))
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(205, 220, 240))
+            }
+            elevation = dp(3).toFloat()
         }
 
-        if (isAuthenticated) {
-            addText(layout, "✓ Tens a sessão iniciada na SkillBridge AI.")
+        val welcomeTitle = TextView(this).apply {
+            text = "Olá! 👋"
+            textSize = 25f
+            setTextColor(Color.rgb(16, 43, 80))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        welcomeCard.addView(welcomeTitle)
 
-            addButton(layout, "🔑 Alterar palavra-passe") {
-                showChangePasswordDialog()
-            }
+        val welcomeSubtitle = TextView(this).apply {
+            text = "Seja bem-vindo à SkillBridge AI!"
+            textSize = 17f
+            setTextColor(Color.rgb(38, 52, 73))
+            setPadding(0, dp(8), 0, dp(12))
+        }
+        welcomeCard.addView(welcomeSubtitle)
 
-            
-addButton(layout, "🚪 Terminar sessão") {
+        val sessionStatus = TextView(this).apply {
+            text = "✓ Sessão iniciada"
+            textSize = 14f
+            setTextColor(Color.rgb(20, 130, 75))
+        }
+        welcomeCard.addView(sessionStatus)
 
-    android.app.AlertDialog.Builder(this@MainActivity)
-        .setTitle("Terminar sessão")
-        .setMessage(
-            "Tens a certeza de que pretendes terminar a sessão?"
+        val cardParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        .setNegativeButton("Cancelar") { dialog, _ ->
-            dialog.dismiss()
-        }
-        .setPositiveButton("OK") { _, _ ->
+        cardParams.bottomMargin = dp(20)
 
-            lifecycleScope.launch {
-                try {
-                    supabase.auth.signOut()
+        layout.addView(welcomeCard, cardParams)
 
-                    isAuthenticated = false
+        // OBTER NOME DO UTILIZADOR
+        lifecycleScope.launch {
+            try {
+                val session = supabase.auth.currentSessionOrNull()
 
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Sessão terminada.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                val firstName = session?.user?.userMetadata
+                    ?.get("first_name")
+                    ?.toString()
+                    ?.trim('"')
+                    .orEmpty()
 
-                    renderScreen()
-
-                } catch (e: Exception) {
-
-                    showAuthMessage(
-                        "Não foi possível terminar a sessão: ${e.message}"
-                    )
+                if (firstName.isNotBlank()) {
+                    welcomeTitle.text = "Olá, $firstName! 👋"
                 }
+
+            } catch (e: Exception) {
+                android.util.Log.e(
+                    "SKILLBRIDGE_ACCOUNT",
+                    "Erro ao carregar nome do utilizador",
+                    e
+                )
             }
         }
-        .setCancelable(true)
-        .show()
-}
 
-                lifecycleScope.launch {
-                    try {
-                        supabase.auth.signOut()
-                        isAuthenticated = false
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Sessão terminada.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        renderScreen()
-                    } catch (e: Exception) {
-                        showAuthMessage(
-                            "Não foi possível terminar a sessão: ${e.message}"
-                        )
+        // ALTERAR PALAVRA-PASSE
+        addButton(layout, "🔑 Alterar palavra-passe") {
+            showChangePasswordDialog()
+        }
+
+        // TERMINAR SESSÃO COM CONFIRMAÇÃO
+        addButton(layout, "🚪 Terminar sessão") {
+
+            android.app.AlertDialog.Builder(this@MainActivity)
+                .setTitle("Terminar sessão")
+                .setMessage(
+                    "Tens a certeza de que pretendes terminar a sessão?"
+                )
+                .setNegativeButton("Cancelar") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setPositiveButton("OK") { _, _ ->
+
+                    lifecycleScope.launch {
+                        try {
+                            supabase.auth.signOut()
+
+                            isAuthenticated = false
+
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Sessão terminada.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                            renderScreen()
+
+                        } catch (e: Exception) {
+                            showAuthMessage(
+                                "Não foi possível terminar a sessão: ${e.message}"
+                            )
+                        }
                     }
                 }
-            }
-        } else {
-            addText(
-                layout,
-                "Cria uma conta SkillBridge AI para gerir o teu perfil, guardar oportunidades e acompanhar as tuas candidaturas."
-            )
-
-            addButton(layout, "📝 Criar conta") {
-                showRegisterDialog()
-            }
-
-            addButton(layout, "🔑 Iniciar sessão") {
-                showLoginDialog()
-            }
-
-            addButton(layout, "❓ Recuperar palavra-passe") {
-                showRecoveryDialog()
-            }
+                .setCancelable(true)
+                .show()
         }
 
-        addBackButton(layout)
+    } else {
+
+        addText(
+            layout,
+            "Cria uma conta SkillBridge AI para gerir o teu perfil, guardar oportunidades e acompanhar as tuas candidaturas."
+        )
+
+        addButton(layout, "📝 Criar conta") {
+            showRegisterDialog()
+        }
+
+        addButton(layout, "🔑 Iniciar sessão") {
+            showLoginDialog()
+        }
+
+        addButton(layout, "❓ Recuperar palavra-passe") {
+            showRecoveryDialog()
+        }
     }
+
+    addBackButton(layout)
+}
+
 
     private fun createAuthField(
         hintText: String,
