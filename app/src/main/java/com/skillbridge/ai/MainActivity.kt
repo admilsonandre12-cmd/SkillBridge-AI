@@ -1106,7 +1106,7 @@ private fun showHome() {
         navigateTo(Screen.SETTINGS)
     }
     if (isAuthenticated) {
-    addButton(layout, "💬 As minhas mensagens") {
+    addButton(layout, "📥 Mensagens recebidas") {
         navigateTo(Screen.USER_MESSAGES)
     }
     }
