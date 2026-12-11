@@ -30,11 +30,11 @@ import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.Postgrest
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import android.net.Uri
+import android.widget.ImageView
 
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
@@ -59,6 +59,9 @@ val admin_reply_read: Boolean = false,
 val status: String = "pending"
 )
 class MainActivity : ComponentActivity() {
+    private var profileImageView: ImageView? = null
+
+private var selectedProfileImageUri: Uri? = null
 
     private val azulEscuro = Color.rgb(11, 27, 51)
     private val azul = Color.rgb(35, 115, 220)
@@ -1623,10 +1626,28 @@ private fun showProfile() {
         return
     }
 
-    addText(
-        layout,
-        "Aqui podes consultar os dados da tua conta SkillBridge AI."
-    )
+    // Fotografia do perfil
+profileImageView = ImageView(this).apply {
+    layoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        dp(180)
+    ).apply {
+        setMargins(0, dp(16), 0, dp(12))
+    }
+
+    scaleType = ImageView.ScaleType.CENTER_CROP
+    setBackgroundColor(Color.LTGRAY)
+
+    selectedProfileImageUri?.let {
+        setImageURI(it)
+    }
+}
+
+layout.addView(profileImageView)
+
+addButton(layout, "📷 Escolher fotografia") {
+    profileImagePicker.launch("image/*")
+}
 
     val loadingText = TextView(this).apply {
         text = "A carregar os teus dados..."
@@ -1704,7 +1725,17 @@ private fun showProfile() {
     }
 }
 
+private val profileImagePicker =
+    registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
 
+        if (uri != null) {
+            selectedProfileImageUri = uri
+
+            profileImageView?.setImageURI(uri)
+        }
+    }
 
     private fun createAuthField(
         hintText: String,
