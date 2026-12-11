@@ -66,6 +66,16 @@ val admin_reply_read: Boolean = false,
 val status: String = "pending"
 )
 class MainActivity : ComponentActivity() {
+    
+private val avatarPicker =
+    registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            uploadAvatar(uri)
+        }
+    }
+
     private var profileImageView: ImageView? = null
 
 private var selectedProfileImageUri: Uri? = null
