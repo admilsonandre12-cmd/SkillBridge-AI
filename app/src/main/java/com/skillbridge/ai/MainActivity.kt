@@ -1492,29 +1492,37 @@ private fun showAccount() {
 
         layout.addView(welcomeCard, cardParams)
 
-        // OBTER NOME DO UTILIZADOR
+        
+        // OBTER O PRIMEIRO NOME DO UTILIZADOR AUTENTICADO
         lifecycleScope.launch {
             try {
                 val session = supabase.auth.currentSessionOrNull()
+                    ?: return@launch
 
-                val firstName = session?.user?.userMetadata
+                val firstName = session.user.userMetadata
                     ?.get("first_name")
                     ?.toString()
-                    ?.trim('"')
-                    .orEmpty()
+                    ?.trim()
+                    ?.removeSurrounding("\"")
+                    ?.takeIf { it.isNotBlank() }
 
-                if (firstName.isNotBlank()) {
-                    welcomeTitle.text = "Olá, $firstName! 👋"
+                welcomeTitle.text = if (firstName != null) {
+                    "Olá, $firstName! 👋"
+                } else {
+                    "Olá! 👋"
                 }
 
             } catch (e: Exception) {
                 android.util.Log.e(
                     "SKILLBRIDGE_ACCOUNT",
-                    "Erro ao carregar nome do utilizador",
+                    "Erro ao carregar o primeiro nome",
                     e
                 )
+
+                welcomeTitle.text = "Olá! 👋"
             }
         }
+
 
         // ALTERAR PALAVRA-PASSE
         addButton(layout, "🔑 Alterar palavra-passe") {
