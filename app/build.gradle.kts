@@ -34,6 +34,7 @@ dependencies {
     implementation(platform("io.github.jan-tennert.supabase:bom:3.0.1"))
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
+    implementation("io.github.jan-tennert.supabase:storage-kt")
     implementation("io.ktor:ktor-client-android:3.0.1")
 
     // Android
@@ -46,7 +47,7 @@ dependencies {
     // Java compatibility
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
-    // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
-    implementation("com.google.firebase:firebase-analytics")
+    // Firebase - Notificações
+implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+implementation("com.google.firebase:firebase-messaging")
 }
