@@ -72,6 +72,28 @@ private data class DeviceTokenInsert(
     val token: String,
     val user_id: String
 )
+
+@kotlinx.serialization.Serializable
+private data class Announcement(
+    val id: Long,
+    val title: String,
+    val category: String,
+    val description: String,
+    val link: String? = null,
+    val is_published: Boolean = false,
+    val created_at: String,
+    val published_at: String? = null
+)
+
+@kotlinx.serialization.Serializable
+private data class AnnouncementInsert(
+    val title: String,
+    val category: String,
+    val description: String,
+    val link: String? = null,
+    val is_published: Boolean = false
+)
+
 class MainActivity : ComponentActivity() {
     
 private val avatarPicker =
@@ -121,7 +143,9 @@ private val authRedirectUrl = "skillbridge://auth-callback"
     EMPLOYMENT, SCHOLARSHIPS, TRAINING,
     REMOTE_WORK, ACCOUNT, PROFILE,
     ABOUT, CONTACT, ADMIN_MESSAGES,
-    USER_MESSAGES, NOTIFICATIONS
+ADMIN_ANNOUNCEMENTS,
+USER_MESSAGES,
+NOTIFICATIONS
     }
 
     private var currentScreen = Screen.HOME
@@ -1056,68 +1080,91 @@ private fun sendContactMessage(
         }
     }
 
-    private fun renderScreen() {
-        when (currentScreen) {
-            Screen.HOME -> showHome()
-            Screen.DASHBOARD -> showDashboard()
-            Screen.LEARNING -> showLearning()
-            Screen.COURSE -> showCourse()
-            Screen.MODULE -> showModule()
-            Screen.LESSON -> showLesson()
-            Screen.QUIZ -> showQuiz()
-            Screen.OPPORTUNITIES -> showOpportunities()
-            Screen.ASSISTANT -> showAssistant()
-            Screen.SETTINGS -> showSettings()
-            Screen.EMPLOYMENT -> showCategory(
-                "💼 Emprego",
-                "Oportunidades profissionais de diferentes países e setores."
-            )
-            Screen.SCHOLARSHIPS -> showCategory(
-                "🎓 Bolsas de estudo",
-                "Bolsas, apoios e programas de financiamento dos estudos."
-            )
-            Screen.TRAINING -> showCategory(
-                "📖 Formação",
-                "Cursos, programas de formação e desenvolvimento de competências."
-            )
-            Screen.REMOTE_WORK -> showCategory(
-                "🌐 Trabalho remoto",
-                "Oportunidades de trabalho remoto e colaboração internacional."
-            )
-            Screen.ACCOUNT -> showAccount()
-            Screen.PROFILE -> showProfile()
-            Screen.ABOUT -> showAbout()
-            Screen.CONTACT -> showContact()
-            Screen.USER_MESSAGES -> showUserMessages()
-            Screen.NOTIFICATIONS -> showNotifications()
-            Screen.ADMIN_MESSAGES -> {
-    try {
-        if (isAdmin) {
-            showAdminMessages()
-        } else {
-            android.widget.Toast.makeText(
-                this,
-                "Acesso de administrador não autorizado.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-            showHome()
-        }
-    } catch (e: Exception) {
-        android.util.Log.e(
-            "SKILLBRIDGE_ADMIN",
-            "Erro ao abrir painel de administração",
-            e
+    
+private fun renderScreen() {
+    when (currentScreen) {
+        Screen.HOME -> showHome()
+        Screen.DASHBOARD -> showDashboard()
+        Screen.LEARNING -> showLearning()
+        Screen.COURSE -> showCourse()
+        Screen.MODULE -> showModule()
+        Screen.LESSON -> showLesson()
+        Screen.QUIZ -> showQuiz()
+        Screen.OPPORTUNITIES -> showOpportunities()
+        Screen.ASSISTANT -> showAssistant()
+        Screen.SETTINGS -> showSettings()
+
+        Screen.EMPLOYMENT -> showCategory(
+            "💼 Emprego",
+            "Oportunidades profissionais de diferentes países e setores."
         )
 
-        android.widget.Toast.makeText(
-            this,
-            "Erro: ${e.javaClass.simpleName}\n${e.message}",
-            android.widget.Toast.LENGTH_LONG
-        ).show()
-    }
+        Screen.SCHOLARSHIPS -> showCategory(
+            "🎓 Bolsas de estudo",
+            "Bolsas, apoios e programas de financiamento dos estudos."
+        )
+
+        Screen.TRAINING -> showCategory(
+            "📖 Formação",
+            "Cursos, programas de formação e desenvolvimento de competências."
+        )
+
+        Screen.REMOTE_WORK -> showCategory(
+            "🌐 Trabalho remoto",
+            "Oportunidades de trabalho remoto e colaboração internacional."
+        )
+
+        Screen.ACCOUNT -> showAccount()
+        Screen.PROFILE -> showProfile()
+        Screen.ABOUT -> showAbout()
+        Screen.CONTACT -> showContact()
+        Screen.USER_MESSAGES -> showUserMessages()
+        Screen.NOTIFICATIONS -> showNotifications()
+
+        Screen.ADMIN_MESSAGES -> {
+            try {
+                if (isAdmin) {
+                    showAdminMessages()
+                } else {
+                    android.widget.Toast.makeText(
+                        this,
+                        "Acesso de administrador não autorizado.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+
+                    showHome()
+                }
+            } catch (e: Exception) {
+                android.util.Log.e(
+                    "SKILLBRIDGE_ADMIN",
+                    "Erro ao abrir painel de administração",
+                    e
+                )
+
+                android.widget.Toast.makeText(
+                    this,
+                    "Erro: ${e.javaClass.simpleName}\n${e.message}",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
             }
-                    }
+        }
+
+        Screen.ADMIN_ANNOUNCEMENTS -> {
+            if (isAdmin) {
+                showAdminAnnouncements()
+            } else {
+                android.widget.Toast.makeText(
+                    this,
+                    "Acesso de administrador não autorizado.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+
+                showHome()
+            }
+        }
     }
+}
+
 
 private fun showWelcomeScreen() {
     val layout = LinearLayout(this).apply {
@@ -2645,6 +2692,9 @@ private fun showAdminMessages() {
     val layout = createScrollLayout()
 
     addTitle(layout, "Painel de Administração")
+    addButton(layout, "📢 Gerir publicações e novidades") {
+    navigateTo(Screen.ADMIN_ANNOUNCEMENTS)
+    }
 
     addText(
         layout,
