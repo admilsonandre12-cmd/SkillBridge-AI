@@ -357,18 +357,36 @@ android.widget.Toast.makeText(
     "Sessão: $isAuthenticated | Administrador: $isAdmin",
     android.widget.Toast.LENGTH_LONG
 ).show()
-        if (isRecoveryLink && isAuthenticated) {
-            getSharedPreferences(
-                "SkillBridgeSettings",
-                MODE_PRIVATE
-            ).edit()
-                .putBoolean("password_recovery_pending", false)
-                .apply()
+        
+if (isRecoveryLink && isAuthenticated) {
 
-                        showChangePasswordDialog()
-                } else {
-            renderScreen()
+    getSharedPreferences(
+        "SkillBridgeSettings",
+        MODE_PRIVATE
+    ).edit()
+        .putBoolean("password_recovery_pending", false)
+        .apply()
+
+    showChangePasswordDialog()
+
+} else {
+
+    val notificationScreen =
+        intent.getStringExtra("screen")
+
+    when (notificationScreen) {
+        "USER_MESSAGES" -> {
+            currentScreen = Screen.USER_MESSAGES
         }
+
+        "NOTIFICATIONS" -> {
+            currentScreen = Screen.NOTIFICATIONS
+        }
+    }
+
+    renderScreen()
+}
+
     }
 }
     override fun onResume() {
