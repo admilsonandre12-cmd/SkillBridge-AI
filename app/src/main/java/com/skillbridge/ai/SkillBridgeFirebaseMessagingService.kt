@@ -46,10 +46,16 @@ override fun onNewToken(token: String) {
             ?: message.data["body"]
             ?: "Tens uma nova notificação."
 
-        showNotification(title, body)
+        val screen = message.data["screen"] ?: "NOTIFICATIONS"
+
+        showNotification(title, body, screen)
     }
 
-    private fun showNotification(title: String, body: String) {
+    private fun showNotification(
+    title: String,
+    body: String,
+    screen: String
+) {
 
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -80,7 +86,6 @@ override fun onNewToken(token: String) {
             notificationManager.createNotificationChannel(channel)
         }
 
-        val screen = message.data["screen"] ?: "NOTIFICATIONS"
 
 val intent = Intent(this, MainActivity::class.java).apply {
     flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
