@@ -30,6 +30,8 @@ jobs:
 
       - name: Compilar aplicação
         run: gradle assembleDebug
+        - name: Obter certificados SHA
+  run: gradle signingReport
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
