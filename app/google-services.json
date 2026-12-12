@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "729036646487",
+    "project_id": "skillbridge-ai-ff538",
+    "storage_bucket": "skillbridge-ai-ff538.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:729036646487:android:5a2a0f00f18303a2ab1b12",
+        "android_client_info": {
+          "package_name": "com.skillbridge.ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsRwzFDE5a51EYmqbQY-YhfYRJRA_seYE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
