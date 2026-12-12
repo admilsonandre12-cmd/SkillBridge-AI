@@ -17,17 +17,23 @@ import com.google.firebase.messaging.RemoteMessage
 
 class SkillBridgeFirebaseMessagingService : FirebaseMessagingService() {
 
-    override fun onNewToken(token: String) {
-        super.onNewToken(token)
+    
+override fun onNewToken(token: String) {
+    super.onNewToken(token)
 
-        android.util.Log.d(
-            "SKILLBRIDGE_FCM",
-            "Novo token Firebase recebido."
-        )
+    getSharedPreferences(
+        "SkillBridgeSettings",
+        Context.MODE_PRIVATE
+    ).edit()
+        .putString("fcm_token", token)
+        .apply()
 
-        // O registo seguro do token no Supabase será implementado
-        // no próximo passo.
-    }
+    android.util.Log.d(
+        "SKILLBRIDGE_FCM",
+        "Novo token Firebase guardado localmente."
+    )
+}
+
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
@@ -74,16 +80,22 @@ class SkillBridgeFirebaseMessagingService : FirebaseMessagingService() {
             notificationManager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
+        val screen = message.data["screen"] ?: "NOTIFICATIONS"
+
+val intent = Intent(this, MainActivity::class.java).apply {
+    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+    putExtra("screen", screen)
+}
 
         val pendingIntent = PendingIntent.getActivity(
-            this,
-            1001,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+    this,
+    System.currentTimeMillis().toInt(),
+    intent,
+    PendingIntent.FLAG_UPDATE_CURRENT or
+            PendingIntent.FLAG_IMMUTABLE
+)
 
         val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.skillbridge_launcher)
