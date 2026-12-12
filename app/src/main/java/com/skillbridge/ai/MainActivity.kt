@@ -43,6 +43,7 @@ import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
+import com.google.firebase.messaging.FirebaseMessaging
 
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
@@ -65,6 +66,11 @@ private data class ContactMessage(
     val replied_at: String? = null,
 val admin_reply_read: Boolean = false,
 val status: String = "pending"
+)
+@kotlinx.serialization.Serializable
+private data class DeviceTokenInsert(
+    val token: String,
+    val user_id: String
 )
 class MainActivity : ComponentActivity() {
     
@@ -314,6 +320,9 @@ private val authRedirectUrl = "skillbridge://auth-callback"
 )
 
 isAuthenticated = session != null
+            session?.user?.id?.let { userId ->
+    registerFcmToken(userId)
+            }
 
 isAdmin = session?.user?.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
             android.util.Log.d(
@@ -450,6 +459,49 @@ private suspend fun refreshUnreadNotificationsCount() {
         !it.admin_reply.isNullOrBlank() &&
         it.status == "answered"
     }
+}
+
+
+private fun registerFcmToken(userId: String) {
+    FirebaseMessaging.getInstance().token
+        .addOnCompleteListener { task ->
+
+            if (!task.isSuccessful) {
+                android.util.Log.e(
+                    "SKILLBRIDGE_FCM",
+                    "Não foi possível obter o token Firebase.",
+                    task.exception
+                )
+                return@addOnCompleteListener
+            }
+
+            val token = task.result
+
+            lifecycleScope.launch {
+                try {
+                    supabase
+                        .from("device_tokens")
+                        .upsert(
+                            DeviceTokenInsert(
+                                token = token,
+                                user_id = userId
+                            )
+                        )
+
+                    android.util.Log.d(
+                        "SKILLBRIDGE_FCM",
+                        "Token registado no Supabase."
+                    )
+
+                } catch (e: Exception) {
+                    android.util.Log.e(
+                        "SKILLBRIDGE_FCM",
+                        "Erro ao guardar o token no Supabase.",
+                        e
+                    )
+                }
+            }
+        }
 }
 
 
@@ -2095,6 +2147,9 @@ android.util.Log.d(
 if (session == null) {
     showAuthMessage("O início de sessão não devolveu uma sessão válida.")
     return@launch
+}
+session.user?.id?.let { userId ->
+    registerFcmToken(userId)
 }
                         authReady = true
                         dialog.dismiss()
