@@ -3,6 +3,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -18,7 +19,7 @@ android {
     }
 
     compileOptions {
-sourceCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
@@ -29,16 +30,23 @@ sourceCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {
-   implementation("androidx.activity:activity-ktx:1.10.1")
-implementation(platform("io.github.jan-tennert.supabase:bom:3.0.1"))
+    // Supabase
+    implementation(platform("io.github.jan-tennert.supabase:bom:3.0.1"))
     implementation("io.github.jan-tennert.supabase:auth-kt")
-implementation("io.github.jan-tennert.supabase:postgrest-kt")
-implementation("io.github.jan-tennert.supabase:storage-kt")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt")
     implementation("io.ktor:ktor-client-android:3.0.1")
 
+    // Android
+    implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
 
+    // Kotlin Serialization
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Java compatibility
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-implementation("io.github.jan-tennert.supabase:storage-kt")
+
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }
