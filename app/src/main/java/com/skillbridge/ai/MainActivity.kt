@@ -505,7 +505,8 @@ private fun registerFcmToken(userId: String) {
 }
 
 
-    override fun onNewIntent(intent: Intent) {
+    
+override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
 
@@ -530,6 +531,7 @@ private fun registerFcmToken(userId: String) {
         authReady = true
 
         if (isRecoveryLink && isAuthenticated) {
+
             getSharedPreferences(
                 "SkillBridgeSettings",
                 MODE_PRIVATE
@@ -538,11 +540,29 @@ private fun registerFcmToken(userId: String) {
                 .apply()
 
             showChangePasswordDialog()
-        } else if (currentScreen == Screen.ACCOUNT) {
-            renderScreen()
+
+        } else {
+
+            val notificationScreen =
+                intent.getStringExtra("screen")
+
+            val destination = when (notificationScreen) {
+                "USER_MESSAGES" -> Screen.USER_MESSAGES
+                "NOTIFICATIONS" -> Screen.NOTIFICATIONS
+                else -> null
+            }
+
+            if (destination != null && isAuthenticated) {
+                currentScreen = destination
+                renderScreen()
+
+            } else if (currentScreen == Screen.ACCOUNT) {
+                renderScreen()
+            }
         }
     }
-    }
+}
+
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("screen", currentScreen.name)
