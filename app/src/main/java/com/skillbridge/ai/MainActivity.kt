@@ -67,6 +67,80 @@ private data class ContactMessage(
 val admin_reply_read: Boolean = false,
 val status: String = "pending"
 )
+
+@kotlinx.serialization.Serializable
+private data class Publication(
+    val id: String,
+    val author_id: String,
+    val organization_id: String? = null,
+    val publication_type: String,
+    val title: String,
+    val description: String,
+    val country: String? = null,
+    val city: String? = null,
+    val image_urls: List<String> = emptyList(),
+    val contact_email: String? = null,
+    val external_url: String? = null,
+    val price: Double? = null,
+    val currency: String? = null,
+    val status: String = "pending",
+    val expires_at: String? = null,
+    val created_at: String,
+    val updated_at: String
+)
+
+@kotlinx.serialization.Serializable
+private data class PublicationInsert(
+    val author_id: String,
+    val organization_id: String? = null,
+    val publication_type: String,
+    val title: String,
+    val description: String,
+    val country: String? = null,
+    val city: String? = null,
+    val image_urls: List<String> = emptyList(),
+    val contact_email: String? = null,
+    val external_url: String? = null,
+    val price: Double? = null,
+    val currency: String? = null,
+    val status: String = "pending",
+    val expires_at: String? = null
+)
+
+
+@kotlinx.serialization.Serializable
+private data class OrganizationProfile(
+    val id: String,
+    val owner_id: String,
+    val name: String,
+    val organization_type: String,
+    val description: String? = null,
+    val email: String? = null,
+    val phone: String? = null,
+    val website: String? = null,
+    val country: String? = null,
+    val city: String? = null,
+    val logo_url: String? = null,
+    val verification_status: String = "pending",
+    val created_at: String,
+    val updated_at: String
+)
+
+@kotlinx.serialization.Serializable
+private data class OrganizationProfileInsert(
+    val owner_id: String,
+    val name: String,
+    val organization_type: String,
+    val description: String? = null,
+    val email: String? = null,
+    val phone: String? = null,
+    val website: String? = null,
+    val country: String? = null,
+    val city: String? = null,
+    val verification_status: String = "pending"
+)
+
+
 @kotlinx.serialization.Serializable
 private data class DeviceTokenInsert(
     val token: String,
@@ -136,19 +210,55 @@ private val authRedirectUrl = "skillbridge://auth-callback"
     private var authReady = false
     private var unreadNotificationsCount = 0
 
-    private enum class Screen {
-    HOME, DASHBOARD, LEARNING, COURSE,
-    MODULE, LESSON, QUIZ,
-    OPPORTUNITIES, ASSISTANT, SETTINGS,
-    EMPLOYMENT, SCHOLARSHIPS, TRAINING,
-    REMOTE_WORK, ACCOUNT, PROFILE,
-    ABOUT, CONTACT, ADMIN_MESSAGES,
-ADMIN_ANNOUNCEMENTS,
-USER_MESSAGES,
-NOTIFICATIONS
-    }
+    
+private enum class Screen {
+    HOME,
+    DASHBOARD,
+
+    // Aprendizagem
+    LEARNING,
+    COURSE,
+    MODULE,
+    LESSON,
+    QUIZ,
+
+    // Oportunidades
+    OPPORTUNITIES,
+    EMPLOYMENT,
+    SCHOLARSHIPS,
+    TRAINING,
+    REMOTE_WORK,
+
+    // Marketplace e publicações
+    EXPLORE_PUBLICATIONS,
+    CREATE_PUBLICATION,
+    MY_PUBLICATIONS,
+    PUBLICATION_DETAILS,
+
+    // Empresas e instituições
+    ORGANIZATION_PROFILE,
+    CREATE_ORGANIZATION,
+
+    // Outras funcionalidades
+    ASSISTANT,
+    SETTINGS,
+    ACCOUNT,
+    PROFILE,
+    ABOUT,
+    CONTACT,
+
+    // Administração e mensagens
+    ADMIN_MESSAGES,
+    ADMIN_ANNOUNCEMENTS,
+    USER_MESSAGES,
+    NOTIFICATIONS
+}
+
 
     private var currentScreen = Screen.HOME
+    
+    private var selectedPublication: Publication? = null
+
     private val navigationStack = mutableListOf<Screen>()
 
     private var selectedCourse = 0
@@ -1081,58 +1191,69 @@ private fun sendContactMessage(
     }
 
     
+
 private fun renderScreen() {
     when (currentScreen) {
+
         Screen.HOME -> showHome()
         Screen.DASHBOARD -> showDashboard()
+
+        // Aprendizagem
         Screen.LEARNING -> showLearning()
         Screen.COURSE -> showCourse()
         Screen.MODULE -> showModule()
         Screen.LESSON -> showLesson()
         Screen.QUIZ -> showQuiz()
-        Screen.OPPORTUNITIES -> showOpportunities()
-        Screen.ASSISTANT -> showAssistant()
-        Screen.SETTINGS -> showSettings()
 
+        // Oportunidades
+        Screen.OPPORTUNITIES -> showOpportunities()
         Screen.EMPLOYMENT -> showCategory(
             "💼 Emprego",
             "Oportunidades profissionais de diferentes países e setores."
         )
-
         Screen.SCHOLARSHIPS -> showCategory(
             "🎓 Bolsas de estudo",
             "Bolsas, apoios e programas de financiamento dos estudos."
         )
-
         Screen.TRAINING -> showCategory(
             "📖 Formação",
             "Cursos, programas de formação e desenvolvimento de competências."
         )
-
         Screen.REMOTE_WORK -> showCategory(
             "🌐 Trabalho remoto",
             "Oportunidades de trabalho remoto e colaboração internacional."
         )
 
+        // Marketplace e publicações
+        Screen.EXPLORE_PUBLICATIONS -> showExplorePublications()
+        Screen.CREATE_PUBLICATION -> showCreatePublication()
+        Screen.MY_PUBLICATIONS -> showMyPublications()
+        Screen.PUBLICATION_DETAILS -> showPublicationDetails()
+
+        // Empresas e instituições
+        Screen.ORGANIZATION_PROFILE -> showOrganizationProfile()
+        Screen.CREATE_ORGANIZATION -> showCreateOrganization()
+
+        // Outras funcionalidades
+        Screen.ASSISTANT -> showAssistant()
+        Screen.SETTINGS -> showSettings()
         Screen.ACCOUNT -> showAccount()
         Screen.PROFILE -> showProfile()
         Screen.ABOUT -> showAbout()
         Screen.CONTACT -> showContact()
+
+        // Mensagens e notificações
         Screen.USER_MESSAGES -> showUserMessages()
         Screen.NOTIFICATIONS -> showNotifications()
 
+        // Administração
         Screen.ADMIN_MESSAGES -> {
             try {
                 if (isAdmin) {
                     showAdminMessages()
                 } else {
-                    android.widget.Toast.makeText(
-                        this,
-                        "Acesso de administrador não autorizado.",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
-
                     showHome()
+                    showAccessDenied()
                 }
             } catch (e: Exception) {
                 android.util.Log.e(
@@ -1140,12 +1261,9 @@ private fun renderScreen() {
                     "Erro ao abrir painel de administração",
                     e
                 )
-
-                android.widget.Toast.makeText(
-                    this,
-                    "Erro: ${e.javaClass.simpleName}\n${e.message}",
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
+                showMessage(
+                    "Erro ao abrir administração: ${e.message}"
+                )
             }
         }
 
@@ -1153,17 +1271,17 @@ private fun renderScreen() {
             if (isAdmin) {
                 showAdminAnnouncements()
             } else {
-                android.widget.Toast.makeText(
-                    this,
-                    "Acesso de administrador não autorizado.",
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
-
                 showHome()
+                showAccessDenied()
             }
         }
     }
 }
+
+private fun showAccessDenied() {
+    showMessage("Acesso de administrador não autorizado.")
+}
+
 
 
 private fun showWelcomeScreen() {
@@ -1617,44 +1735,500 @@ private fun showHome() {
         addBackButton(layout)
     }
 
-    private fun showOpportunities() {
-        val layout = createScrollLayout()
+    
+private fun showOpportunities() {
+    val layout = createScrollLayout()
 
-        addTitle(layout, "🌍 Oportunidades")
+    addTitle(layout, "🌍 Explorar a SkillBridge AI")
+
+    addText(
+        layout,
+        "Descobre oportunidades, empresas, instituições, produtos, serviços, projetos e talentos numa plataforma internacional."
+    )
+
+    addButton(layout, "🔎 Explorar todas as publicações") {
+        navigateTo(Screen.EXPLORE_PUBLICATIONS)
+    }
+
+    addButton(layout, "➕ Criar uma publicação") {
+        navigateTo(Screen.CREATE_PUBLICATION)
+    }
+
+    addButton(layout, "📂 As minhas publicações") {
+        navigateTo(Screen.MY_PUBLICATIONS)
+    }
+
+    addButton(layout, "🏢 Criar perfil empresarial ou institucional") {
+        navigateTo(Screen.CREATE_ORGANIZATION)
+    }
+
+    addButton(layout, "💼 Emprego") {
+        navigateTo(Screen.EMPLOYMENT)
+    }
+
+    addButton(layout, "🎓 Bolsas de estudo") {
+        navigateTo(Screen.SCHOLARSHIPS)
+    }
+
+    addButton(layout, "📖 Formação e cursos") {
+        navigateTo(Screen.TRAINING)
+    }
+
+    addButton(layout, "🌐 Trabalho remoto") {
+        navigateTo(Screen.REMOTE_WORK)
+    }
+
+    addBackButton(layout)
+}
+
+
+private fun showExplorePublications() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "🔎 Explorar publicações")
+
+    addText(
+        layout,
+        "Descobre oportunidades, empresas, instituições, produtos, serviços, projetos e talentos de diferentes países."
+    )
+
+    lifecycleScope.launch {
+        try {
+            val publications = supabase
+                .from("publications")
+                .select {
+                    filter {
+                        eq("status", "published")
+                    }
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<Publication>()
+
+            if (publications.isEmpty()) {
+                addText(
+                    layout,
+                    "Ainda não existem publicações disponíveis. Volta mais tarde para descobrir novidades."
+                )
+            } else {
+                publications.forEach { item ->
+
+                    addTitle(layout, item.title)
+
+                    addText(
+                        layout,
+                        "Categoria: ${item.publication_type}"
+                    )
+
+                    addText(layout, item.description)
+
+                    if (!item.country.isNullOrBlank()) {
+                        addText(layout, "País: ${item.country}")
+                    }
+
+                    if (!item.city.isNullOrBlank()) {
+                        addText(layout, "Cidade: ${item.city}")
+                    }
+
+                    if (!item.contact_email.isNullOrBlank()) {
+                        addText(
+                            layout,
+                            "Contacto: ${item.contact_email}"
+                        )
+                    }
+
+                    if (!item.external_url.isNullOrBlank()) {
+                        addText(
+                            layout,
+                            "Ligação: ${item.external_url}"
+                        )
+                    }
+                    
+addButton(layout, "🔎 Ver detalhes") {
+    selectedPublication = item
+    navigateTo(Screen.PUBLICATION_DETAILS)
+}
+
+
+                    addText(layout, "────────────────────")
+                }
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_PUBLICATIONS",
+                "Erro ao carregar publicações",
+                e
+            )
+
+            showMessage(
+                "Não foi possível carregar as publicações: ${e.message}"
+            )
+        }
+    }
+
+    addBackButton(layout)
+}
+
+
+private fun showMyPublications() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para consultar as tuas publicações.")
+        showLoginDialog()
+        return
+    }
+
+    val layout = createScrollLayout()
+
+    addTitle(layout, "📂 As minhas publicações")
+
+    addText(
+        layout,
+        "Aqui podes acompanhar as publicações que criaste e consultar o respetivo estado."
+    )
+
+    lifecycleScope.launch {
+        try {
+            val session = supabase.auth.currentSessionOrNull()
+
+            if (session == null) {
+                isAuthenticated = false
+                showMessage("A tua sessão terminou. Inicia sessão novamente.")
+                showLoginDialog()
+                return@launch
+            }
+
+            val userId = session.user?.id
+                ?: throw IllegalStateException(
+                    "Não foi possível identificar o utilizador."
+                )
+
+            val publications = supabase
+                .from("publications")
+                .select {
+                    filter {
+                        eq("author_id", userId)
+                    }
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<Publication>()
+
+            if (publications.isEmpty()) {
+                addText(
+                    layout,
+                    "Ainda não criaste nenhuma publicação."
+                )
+            } else {
+                publications.forEach { item ->
+
+                    addTitle(layout, item.title)
+
+                    addText(
+                        layout,
+                        "Categoria: ${item.publication_type}"
+                    )
+
+                    addText(layout, item.description)
+
+                    addText(
+                        layout,
+                        "Estado: ${
+                            when (item.status) {
+                                "pending" -> "A aguardar aprovação"
+                                "published" -> "Publicada"
+                                "rejected" -> "Rejeitada"
+                                "closed" -> "Encerrada"
+                                else -> item.status
+                            }
+                        }"
+                    )
+
+                    addText(
+                        layout,
+                        "País: ${item.country ?: "Não indicado"}"
+                    )
+
+                    addText(
+                        layout,
+                        "────────────────────"
+                    )
+                }
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_PUBLICATIONS",
+                "Erro ao consultar publicações do utilizador",
+                e
+            )
+
+            showMessage(
+                "Erro ao carregar as tuas publicações: ${e.message}"
+            )
+        }
+    }
+
+    addBackButton(layout)
+}
+
+private fun showCreatePublication() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para criar uma publicação.")
+        showLoginDialog()
+        return
+    }
+
+    val layout = createScrollLayout()
+
+    addTitle(layout, "➕ Criar publicação")
+
+    addText(
+        layout,
+        "Partilha oportunidades, conhecimentos, serviços, projetos e iniciativas com a comunidade internacional."
+    )
+
+    addTitle(layout, "Categoria")
+
+    val publicationTypes = listOf(
+        "job",
+        "scholarship",
+        "training",
+        "course",
+        "internship",
+        "remote_work",
+        "product",
+        "service",
+        "project",
+        "talent",
+        "partnership",
+        "event",
+        "initiative",
+        "other"
+    )
+
+    val typeLabels = listOf(
+        "Emprego",
+        "Bolsa de estudo",
+        "Formação",
+        "Curso",
+        "Estágio",
+        "Trabalho remoto",
+        "Produto",
+        "Serviço",
+        "Projeto",
+        "Talento",
+        "Parceria",
+        "Evento",
+        "Iniciativa",
+        "Outra publicação"
+    )
+
+    val typeSpinner = android.widget.Spinner(this)
+
+    typeSpinner.adapter = android.widget.ArrayAdapter(
+        this,
+        android.R.layout.simple_spinner_dropdown_item,
+        typeLabels
+    )
+
+    layout.addView(typeSpinner)
+
+    fun createInput(hintText: String, multiline: Boolean = false): android.widget.EditText {
+        return android.widget.EditText(this).apply {
+            hint = hintText
+            if (multiline) {
+                minLines = 3
+                gravity = android.view.Gravity.TOP
+            }
+        }
+    }
+
+    val titleInput = createInput("Título da publicação")
+    layout.addView(titleInput)
+
+    val descriptionInput = createInput(
+        "Descrição completa",
+        true
+    )
+    layout.addView(descriptionInput)
+
+    val countryInput = createInput("País")
+    layout.addView(countryInput)
+
+    val cityInput = createInput("Cidade")
+    layout.addView(cityInput)
+
+    val emailInput = createInput("E-mail de contacto")
+    emailInput.inputType =
+        android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+    layout.addView(emailInput)
+
+    val urlInput = createInput("Ligação oficial ou página de candidatura")
+    layout.addView(urlInput)
+
+    addButton(layout, "📨 Submeter publicação") {
+        val title = titleInput.text.toString().trim()
+        val description = descriptionInput.text.toString().trim()
+        val country = countryInput.text.toString().trim()
+        val city = cityInput.text.toString().trim()
+        val email = emailInput.text.toString().trim()
+        val externalUrl = urlInput.text.toString().trim()
+
+        val selectedType = publicationTypes[typeSpinner.selectedItemPosition]
+
+        if (title.isBlank() || description.isBlank()) {
+            showMessage("Preenche o título e a descrição.")
+            return@addButton
+        }
+
+        lifecycleScope.launch {
+            try {
+                val session = supabase.auth.currentSessionOrNull()
+                    ?: throw IllegalStateException(
+                        "A tua sessão terminou. Inicia sessão novamente."
+                    )
+
+                val userId = session.user?.id
+                    ?: throw IllegalStateException(
+                        "Não foi possível identificar o utilizador."
+                    )
+
+                val publication = PublicationInsert(
+                    author_id = userId,
+                    publication_type = selectedType,
+                    title = title,
+                    description = description,
+                    country = country.ifBlank { null },
+                    city = city.ifBlank { null },
+                    contact_email = email.ifBlank { null },
+                    external_url = externalUrl.ifBlank { null },
+                    status = "pending"
+                )
+
+                supabase
+                    .from("publications")
+                    .insert(publication)
+
+                showMessage(
+                    "Publicação submetida! Aguarda a aprovação da plataforma."
+                )
+
+                navigateTo(Screen.MY_PUBLICATIONS)
+
+            } catch (e: Exception) {
+                android.util.Log.e(
+                    "SKILLBRIDGE_PUBLICATIONS",
+                    "Erro ao criar publicação",
+                    e
+                )
+
+                showMessage(
+                    "Não foi possível submeter a publicação: ${e.message}"
+                )
+            }
+        }
+    }
+
+    addBackButton(layout)
+}
+
+private fun showPublicationDetails() {
+    val layout = createScrollLayout()
+
+    val publication = selectedPublication
+
+    if (publication == null) {
+        addTitle(layout, "Publicação não encontrada")
 
         addText(
             layout,
-            "Descobre oportunidades de emprego, bolsas de estudo, formação e trabalho remoto em diferentes países."
+            "Não foi possível encontrar os detalhes desta publicação."
         )
-
-        addText(
-            layout,
-            "As oportunidades reais serão apresentadas com a organização responsável, os requisitos, os prazos e o endereço oficial de candidatura."
-        )
-
-        addText(
-            layout,
-            "A ligação a fontes verificadas e a atualização das oportunidades serão implementadas na próxima etapa."
-        )
-
-        addButton(layout, "💼 Emprego") {
-            navigateTo(Screen.EMPLOYMENT)
-        }
-
-        addButton(layout, "🎓 Bolsas de estudo") {
-            navigateTo(Screen.SCHOLARSHIPS)
-        }
-
-        addButton(layout, "📖 Formação") {
-            navigateTo(Screen.TRAINING)
-        }
-
-        addButton(layout, "🌐 Trabalho remoto") {
-            navigateTo(Screen.REMOTE_WORK)
-        }
 
         addBackButton(layout)
+        return
     }
+
+    addTitle(layout, "📄 Detalhes da publicação")
+
+    addTitle(layout, publication.title)
+
+    addText(
+        layout,
+        "Categoria: ${publication.publication_type}"
+    )
+
+    addTitle(layout, "Descrição")
+
+    addText(layout, publication.description)
+
+    addTitle(layout, "Localização")
+
+    addText(
+        layout,
+        "País: ${publication.country ?: "Não indicado"}"
+    )
+
+    addText(
+        layout,
+        "Cidade: ${publication.city ?: "Não indicada"}"
+    )
+
+    addTitle(layout, "Informações de contacto")
+
+    if (!publication.contact_email.isNullOrBlank()) {
+        addText(
+            layout,
+            "E-mail: ${publication.contact_email}"
+        )
+    }
+
+    if (!publication.external_url.isNullOrBlank()) {
+        addText(
+            layout,
+            "Ligação oficial: ${publication.external_url}"
+        )
+    }
+
+    if (!publication.organization_id.isNullOrBlank()) {
+        addText(
+            layout,
+            "Identificador da organização: ${publication.organization_id}"
+        )
+    }
+
+    if (
+        publication.price != null &&
+        publication.price > 0
+    ) {
+        addText(
+            layout,
+            "Preço: ${publication.price} ${publication.currency ?: ""}"
+        )
+    }
+
+    addText(
+        layout,
+        "Data de publicação: ${publication.created_at}"
+    )
+
+    if (!publication.expires_at.isNullOrBlank()) {
+        addText(
+            layout,
+            "Prazo: ${publication.expires_at}"
+        )
+    }
+
+    if (publication.image_urls.isNotEmpty()) {
+        addTitle(layout, "Imagens")
+
+        publication.image_urls.forEach { imageUrl ->
+            addText(layout, imageUrl)
+        }
+    }
+
+    addBackButton(layout)
+}
+
 
     private fun showCategory(title: String, description: String) {
         val layout = createScrollLayout()
@@ -2686,6 +3260,226 @@ private fun showPartnershipForm() {
 
     addBackButton(layout)
    }
+   
+private fun showCreateOrganization() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para registar uma organização.")
+        showLoginDialog()
+        return
+    }
+
+    val layout = createScrollLayout()
+
+    addTitle(layout, "🏢 Registar organização")
+
+    addText(
+        layout,
+        "Cria um perfil próprio para a tua empresa, universidade, instituição ou organização."
+    )
+
+    val nameInput = android.widget.EditText(this)
+    nameInput.hint = "Nome da empresa ou instituição"
+    layout.addView(nameInput)
+
+    val typeInput = android.widget.EditText(this)
+    typeInput.hint = "Tipo de organização (empresa, universidade, ONG...)"
+    layout.addView(typeInput)
+
+    val descriptionInput = android.widget.EditText(this)
+    descriptionInput.hint = "Descrição da organização"
+    descriptionInput.minLines = 3
+    descriptionInput.gravity = android.view.Gravity.TOP
+    layout.addView(descriptionInput)
+
+    val emailInput = android.widget.EditText(this)
+    emailInput.hint = "E-mail institucional"
+    emailInput.inputType =
+        android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+    layout.addView(emailInput)
+
+    val phoneInput = android.widget.EditText(this)
+    phoneInput.hint = "Telefone"
+    phoneInput.inputType = android.text.InputType.TYPE_CLASS_PHONE
+    layout.addView(phoneInput)
+
+    val websiteInput = android.widget.EditText(this)
+    websiteInput.hint = "Website"
+    layout.addView(websiteInput)
+
+    val countryInput = android.widget.EditText(this)
+    countryInput.hint = "País"
+    layout.addView(countryInput)
+
+    val cityInput = android.widget.EditText(this)
+    cityInput.hint = "Cidade"
+    layout.addView(cityInput)
+
+    addButton(layout, "📨 Submeter para verificação") {
+        val name = nameInput.text.toString().trim()
+        val type = typeInput.text.toString().trim()
+        val description = descriptionInput.text.toString().trim()
+        val email = emailInput.text.toString().trim()
+        val phone = phoneInput.text.toString().trim()
+        val website = websiteInput.text.toString().trim()
+        val country = countryInput.text.toString().trim()
+        val city = cityInput.text.toString().trim()
+
+        if (name.isBlank() || type.isBlank()) {
+            showMessage("Preenche o nome e o tipo de organização.")
+            return@addButton
+        }
+
+        lifecycleScope.launch {
+            try {
+                val session = supabase.auth.currentSessionOrNull()
+                    ?: throw IllegalStateException(
+                        "A tua sessão terminou. Inicia sessão novamente."
+                    )
+
+                val userId = session.user?.id
+                    ?: throw IllegalStateException(
+                        "Não foi possível identificar o utilizador."
+                    )
+
+                
+val organization = OrganizationProfileInsert(
+    owner_id = userId,
+    name = name,
+    organization_type = type,
+    description = description.ifBlank { null },
+    email = email.ifBlank { null },
+    phone = phone.ifBlank { null },
+    website = website.ifBlank { null },
+    country = country.ifBlank { null },
+    city = city.ifBlank { null },
+    verification_status = "pending"
+)
+
+
+                supabase
+                    .from("organization_profiles")
+                    .insert(organization)
+
+                showMessage(
+                    "Perfil submetido! Aguarda a verificação da administração."
+                )
+
+                navigateTo(Screen.OPPORTUNITIES)
+
+            } catch (e: Exception) {
+                android.util.Log.e(
+                    "SKILLBRIDGE_ORGANIZATION",
+                    "Erro ao registar organização",
+                    e
+                )
+
+                showMessage(
+                    "Não foi possível registar a organização: ${e.message}"
+                )
+            }
+        }
+    }
+
+    addBackButton(layout)
+}
+
+private fun showOrganizationProfile() {
+    if (!isAuthenticated) {
+        showMessage("Inicia sessão para consultar os teus perfis.")
+        showLoginDialog()
+        return
+    }
+
+    val layout = createScrollLayout()
+
+    addTitle(layout, "🏢 Os meus perfis empresariais")
+
+    addText(
+        layout,
+        "Consulta as empresas e instituições que registaste na SkillBridge AI."
+    )
+
+    lifecycleScope.launch {
+        try {
+            val session = supabase.auth.currentSessionOrNull()
+                ?: throw IllegalStateException("Sessão não encontrada.")
+
+            val userId = session.user?.id
+                ?: throw IllegalStateException("Utilizador não identificado.")
+
+            val organizations = supabase
+                .from("organization_profiles")
+                .select {
+                    filter {
+                        eq("owner_id", userId)
+                    }
+                }
+                .decodeList<OrganizationProfile>()
+
+            if (organizations.isEmpty()) {
+                addText(
+                    layout,
+                    "Ainda não registaste nenhuma empresa ou instituição."
+                )
+            } else {
+                organizations.forEach { organization ->
+
+                    addTitle(layout, organization.name)
+
+                    addText(
+                        layout,
+                        "Tipo: ${organization.organization_type}"
+                    )
+
+                    addText(
+                        layout,
+                        "Descrição: ${
+                            organization.description ?: "Não indicada"
+                        }"
+                    )
+
+                    addText(
+                        layout,
+                        "País: ${organization.country ?: "Não indicado"}"
+                    )
+
+                    addText(
+                        layout,
+                        "Cidade: ${organization.city ?: "Não indicada"}"
+                    )
+
+                    addText(
+                        layout,
+                        "Estado de verificação: ${
+                            when (organization.verification_status) {
+                                "pending" -> "A aguardar verificação"
+                                "verified" -> "Verificada"
+                                "rejected" -> "Não aprovada"
+                                else -> organization.verification_status
+                            }
+                        }"
+                    )
+
+                    addText(layout, "────────────────────")
+                }
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_ORGANIZATION",
+                "Erro ao consultar organizações",
+                e
+            )
+
+            showMessage(
+                "Erro ao carregar os perfis: ${e.message}"
+            )
+        }
+    }
+
+    addBackButton(layout)
+}
+
    
 
 private fun showAdminMessages() {
