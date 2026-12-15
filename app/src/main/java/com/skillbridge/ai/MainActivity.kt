@@ -3652,6 +3652,11 @@ private fun showAdminAnnouncements() {
         layout,
         "Administração de anúncios da SkillBridge AI."
     )
+    
+addButton(layout, "➕ Criar novo anúncio") {
+    showCreateAnnouncement()
+}
+
 
     lifecycleScope.launch {
         try {
@@ -3784,6 +3789,173 @@ private fun showAdminAnnouncements() {
 
     addBackButton(layout)
 }
+
+private fun showCreateAnnouncement() {
+
+    val container = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(40, 20, 40, 20)
+    }
+
+    val titleInput = EditText(this).apply {
+        hint = "Título do anúncio *"
+    }
+
+    val categoryInput = EditText(this).apply {
+        hint = "Categoria * (Emprego, Bolsas, Formação...)"
+    }
+
+    val descriptionInput = EditText(this).apply {
+        hint = "Descrição *"
+        minLines = 3
+        gravity = Gravity.TOP
+        inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE
+    }
+
+    val organizationInput = EditText(this).apply {
+        hint = "Organização"
+    }
+
+    val countryInput = EditText(this).apply {
+        hint = "País"
+    }
+
+    val requirementsInput = EditText(this).apply {
+        hint = "Requisitos"
+        minLines = 2
+    }
+
+    val deadlineInput = EditText(this).apply {
+        hint = "Prazo de candidatura"
+    }
+
+    val urlInput = EditText(this).apply {
+        hint = "Ligação para candidatura"
+        inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_VARIATION_URI
+    }
+
+    val fields = listOf(
+        titleInput,
+        categoryInput,
+        descriptionInput,
+        organizationInput,
+        countryInput,
+        requirementsInput,
+        deadlineInput,
+        urlInput
+    )
+
+    fields.forEach { field ->
+        container.addView(
+            field,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+    }
+
+    val scroll = ScrollView(this).apply {
+        addView(container)
+    }
+
+    val dialog = AlertDialog.Builder(this)
+        .setTitle("➕ Criar novo anúncio")
+        .setView(scroll)
+        .setNegativeButton("Cancelar", null)
+        .setPositiveButton("Publicar", null)
+        .create()
+
+    dialog.setOnShowListener {
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+
+                val title = titleInput.text.toString().trim()
+                val category = categoryInput.text.toString().trim()
+                val description = descriptionInput.text.toString().trim()
+
+                if (title.isBlank() ||
+                    category.isBlank() ||
+                    description.isBlank()
+                ) {
+                    showMessage(
+                        "Preenche o título, a categoria e a descrição."
+                    )
+                    return@setOnClickListener
+                }
+
+                lifecycleScope.launch {
+                    try {
+
+                        val announcement = buildJsonObject {
+
+                            put("title", title)
+                            put("category", category)
+                            put("description", description)
+                            put("is_published", true)
+
+                            val organization =
+                                organizationInput.text.toString().trim()
+
+                            val country =
+                                countryInput.text.toString().trim()
+
+                            val requirements =
+                                requirementsInput.text.toString().trim()
+
+                            val deadline =
+                                deadlineInput.text.toString().trim()
+
+                            val url =
+                                urlInput.text.toString().trim()
+
+                            if (organization.isNotBlank())
+                                put("organization", organization)
+
+                            if (country.isNotBlank())
+                                put("country", country)
+
+                            if (requirements.isNotBlank())
+                                put("requirements", requirements)
+
+                            if (deadline.isNotBlank())
+                                put("deadline", deadline)
+
+                            if (url.isNotBlank())
+                                put("application_url", url)
+                        }
+
+                        supabase
+                            .from("announcements")
+                            .insert(announcement)
+
+                        showMessage("Anúncio publicado com sucesso!")
+
+                        dialog.dismiss()
+                        showAdminAnnouncements()
+
+                    } catch (e: Exception) {
+
+                        android.util.Log.e(
+                            "SKILLBRIDGE_ANNOUNCEMENTS",
+                            "Erro ao criar anúncio",
+                            e
+                        )
+
+                        showMessage(
+                            "Erro ao publicar: ${e.message}"
+                        )
+                    }
+                }
+            }
+    }
+
+    dialog.show()
+}
+
 
 
 private fun showUserMessages() {
