@@ -160,6 +160,23 @@ private data class Announcement(
 )
 
 @kotlinx.serialization.Serializable
+private data class AdminAnnouncement(
+    val id: Long,
+    val title: String,
+    val description: String,
+    val category: String,
+    val organization: String? = null,
+    val requirements: String? = null,
+    val deadline: String? = null,
+    val application_url: String? = null,
+    val country: String? = null,
+    val created_at: String,
+    val created_by: String? = null,
+    val is_published: Boolean = true
+)
+
+
+@kotlinx.serialization.Serializable
 private data class AnnouncementInsert(
     val title: String,
     val category: String,
@@ -3619,6 +3636,155 @@ private fun showAdminMessages() {
 
     addBackButton(layout)
 }
+
+private fun showAdminAnnouncements() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "📢 Gerir publicações e novidades")
+
+    if (!isAdmin) {
+        showHome()
+        showAccessDenied()
+        return
+    }
+
+    addText(
+        layout,
+        "Administração de anúncios da SkillBridge AI."
+    )
+
+    lifecycleScope.launch {
+        try {
+            val announcements = supabase
+                .from("announcements")
+                .select {
+                    order("created_at", Order.DESCENDING)
+                }
+                .decodeList<AdminAnnouncement>()
+
+            if (announcements.isEmpty()) {
+                addText(layout, "Ainda não existem anúncios.")
+            } else {
+                announcements.forEach { item ->
+
+                    addText(layout, "────────────────────")
+                    addText(layout, "Título: ${item.title}")
+                    addText(layout, "Categoria: ${item.category}")
+                    addText(layout, "Descrição: ${item.description}")
+
+                    item.organization?.let {
+                        addText(layout, "Organização: $it")
+                    }
+
+                    item.country?.let {
+                        addText(layout, "País: $it")
+                    }
+
+                    item.requirements?.let {
+                        addText(layout, "Requisitos: $it")
+                    }
+
+                    item.deadline?.let {
+                        addText(layout, "Prazo: $it")
+                    }
+
+                    item.application_url?.let {
+                        addText(layout, "Candidatura: $it")
+                    }
+
+                    addText(
+                        layout,
+                        "Estado: ${
+                            if (item.is_published) "Publicado"
+                            else "Não publicado"
+                        }"
+                    )
+
+                    addButton(
+                        layout,
+                        if (item.is_published)
+                            "Ocultar anúncio"
+                        else
+                            "Publicar anúncio"
+                    ) {
+                        lifecycleScope.launch {
+                            try {
+                                supabase
+                                    .from("announcements")
+                                    .update({
+                                        set(
+                                            "is_published",
+                                            !item.is_published
+                                        )
+                                    }) {
+                                        filter {
+                                            eq("id", item.id)
+                                        }
+                                    }
+
+                                showMessage("Estado do anúncio atualizado.")
+                                showAdminAnnouncements()
+
+                            } catch (e: Exception) {
+                                showMessage(
+                                    "Erro ao atualizar anúncio: ${e.message}"
+                                )
+                            }
+                        }
+                    }
+
+                    addButton(layout, "Eliminar anúncio") {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Eliminar anúncio")
+                            .setMessage(
+                                "Tens a certeza de que pretendes eliminar este anúncio?"
+                            )
+                            .setNegativeButton("Cancelar", null)
+                            .setPositiveButton("Eliminar") { _, _ ->
+
+                                lifecycleScope.launch {
+                                    try {
+                                        supabase
+                                            .from("announcements")
+                                            .delete {
+                                                filter {
+                                                    eq("id", item.id)
+                                                }
+                                            }
+
+                                        showMessage("Anúncio eliminado.")
+                                        showAdminAnnouncements()
+
+                                    } catch (e: Exception) {
+                                        showMessage(
+                                            "Erro ao eliminar anúncio: ${e.message}"
+                                        )
+                                    }
+                                }
+                            }
+                            .show()
+                    }
+                }
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_ANNOUNCEMENTS",
+                "Erro ao carregar anúncios administrativos",
+                e
+            )
+
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Erro ao carregar anúncios")
+                .setMessage(e.message ?: e.toString())
+                .setPositiveButton("OK", null)
+                .show()
+        }
+    }
+
+    addBackButton(layout)
+}
+
 
 private fun showUserMessages() {
     if (!isAuthenticated) {
