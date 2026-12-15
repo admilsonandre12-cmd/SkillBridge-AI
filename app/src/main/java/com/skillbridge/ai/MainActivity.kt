@@ -543,30 +543,35 @@ if (isRecoveryLink && isAuthenticated) {
     }
     
 
+
 private fun loadAvatar(
     userId: String,
     imageView: ImageView
 ) {
-    // Mostrar imagem padrão imediatamente
     imageView.setImageResource(
         R.drawable.avatar_default
     )
 
     if (userId.isBlank()) return
 
+    // Visitantes sem sessão não carregam avatares.
+    if (supabase.auth.currentUserOrNull() == null) return
+
     lifecycleScope.launch {
         try {
-            val bitmap = withContext(Dispatchers.IO) {
+            val imageBytes = withContext(Dispatchers.IO) {
                 val path = "$userId/avatar.jpg"
 
-                val imageUrl = supabase.storage
+                supabase.storage
                     .from("avatars")
-                    .publicUrl(path)
-
-                URL(imageUrl).openStream().use {
-                    BitmapFactory.decodeStream(it)
-                }
+                    .downloadAuthenticated(path)
             }
+
+            val bitmap = BitmapFactory.decodeByteArray(
+                imageBytes,
+                0,
+                imageBytes.size
+            )
 
             if (bitmap != null) {
                 imageView.setImageBitmap(bitmap)
@@ -581,6 +586,7 @@ private fun loadAvatar(
         }
     }
 }
+
 
 
     
