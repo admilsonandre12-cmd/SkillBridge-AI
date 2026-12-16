@@ -2511,7 +2511,7 @@ private fun showProfile() {
         addBackButton(layout)
         return
     }
-    val profileImageView = ImageView(this).apply {
+    profileImageView = ImageView(this).apply {
     layoutParams = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         dp(180)
@@ -2523,7 +2523,9 @@ private fun showProfile() {
     setBackgroundColor(Color.LTGRAY)
 }
 
-layout.addView(profileImageView)
+profileImageView?.let {
+    layout.addView(it)
+}
 
     // Fotografia de perfil
     addButton(layout, "📷 Alterar fotografia") {
@@ -2554,7 +2556,9 @@ layout.addView(profileImageView)
 
             val user = session.user
             user?.id?.let {
-    loadAvatar(it, profileImageView)
+    profileImageView?.let { imageView ->
+    loadAvatar(it, imageView)
+    }
             }
 
             val firstName = user?.userMetadata
