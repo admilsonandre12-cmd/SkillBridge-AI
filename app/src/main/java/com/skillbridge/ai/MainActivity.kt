@@ -1077,21 +1077,53 @@ bar.addView(menuButton)
 }
 
 
-    private fun showMainMenu() {
-        val options = arrayOf(
-            "Iniciar sessão / Criar conta",
-            "Início",
-            "Aprendizagem",
-            "Oportunidades",
-            "Emprego",
-            "Bolsas de estudo",
-            "Formação",
-            "Trabalho remoto",
-            "Assistente AI",
-            "Sobre nós",
-            "Contacto",
-            "Definições"
-        )
+    
+private fun showMainMenu() {
+    val options = mutableListOf(
+        "Iniciar sessão / Criar conta",
+        "Início",
+        "Aprendizagem",
+        "Oportunidades",
+        "Emprego",
+        "Bolsas de estudo",
+        "Formação",
+        "Trabalho remoto",
+        "Assistente AI",
+        "Sobre nós",
+        "Contacto",
+        "Definições"
+    )
+
+    val destinations = mutableListOf(
+        Screen.ACCOUNT,
+        Screen.HOME,
+        Screen.LEARNING,
+        Screen.OPPORTUNITIES,
+        Screen.EMPLOYMENT,
+        Screen.SCHOLARSHIPS,
+        Screen.TRAINING,
+        Screen.REMOTE_WORK,
+        Screen.ASSISTANT,
+        Screen.ABOUT,
+        Screen.CONTACT,
+        Screen.SETTINGS
+    )
+
+    // Opções exclusivas do administrador
+    if (isAdmin) {
+        options.add("📢 Administração – Anúncios")
+        destinations.add(Screen.ADMIN_ANNOUNCEMENTS)
+    }
+
+    AlertDialog.Builder(this)
+        .setTitle("SkillBridge AI")
+        .setItems(options.toTypedArray()) { _, which ->
+            navigateTo(destinations[which])
+        }
+        .setNegativeButton("Fechar", null)
+        .show()
+}
+
 
         val destinations = arrayOf(
             Screen.ACCOUNT,
