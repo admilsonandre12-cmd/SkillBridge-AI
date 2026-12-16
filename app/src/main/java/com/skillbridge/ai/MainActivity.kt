@@ -3520,9 +3520,7 @@ private fun showAdminMessages() {
     val layout = createScrollLayout()
 
     addTitle(layout, "Painel de Administração")
-    addButton(layout, "📢 Gerir publicações e novidades") {
-    navigateTo(Screen.ADMIN_ANNOUNCEMENTS)
-    }
+    
 
     addText(
         layout,
