@@ -275,6 +275,7 @@ private enum class Screen {
     private var currentScreen = Screen.HOME
     
     private var selectedPublication: Publication? = null
+    private var selectedPublicationCategory: String? = null
 
     private val navigationStack = mutableListOf<Screen>()
 
@@ -1877,19 +1878,34 @@ private fun showOpportunities() {
 
 
 
+
 private fun showExplorePublications() {
     val layout = createScrollLayout()
 
-    addTitle(layout, "🔎 Explorar publicações")
+    val selectedCategory = selectedPublicationCategory
+
+    addTitle(
+        layout,
+        if (selectedCategory == null) {
+            "🔎 Explorar publicações"
+        } else {
+            "🔎 ${translatePublicationCategory(selectedCategory)}"
+        }
+    )
 
     addText(
         layout,
         "Descobre oportunidades, empresas, instituições, produtos, serviços, projetos e talentos de diferentes países."
     )
 
+    addButton(layout, "🌍 Ver todas as publicações") {
+        selectedPublicationCategory = null
+        renderScreen()
+    }
+
     lifecycleScope.launch {
         try {
-            val publications = supabase
+            val allPublications = supabase
                 .from("publications")
                 .select {
                     filter {
@@ -1899,38 +1915,34 @@ private fun showExplorePublications() {
                 }
                 .decodeList<Publication>()
 
+            val publications = if (selectedCategory.isNullOrBlank()) {
+                allPublications
+            } else {
+                allPublications.filter {
+                    it.publication_type.equals(
+                        selectedCategory,
+                        ignoreCase = true
+                    )
+                }
+            }
+
             if (publications.isEmpty()) {
                 addText(
                     layout,
-                    "Ainda não existem publicações disponíveis. Volta mais tarde para descobrir novidades."
+                    if (selectedCategory == null) {
+                        "Ainda não existem publicações disponíveis. Volta mais tarde para descobrir novidades."
+                    } else {
+                        "Ainda não existem publicações nesta categoria."
+                    }
                 )
             } else {
                 publications.forEach { item ->
-
-                    val categoryLabel = when (item.publication_type) {
-                        "job" -> "Emprego"
-                        "scholarship" -> "Bolsa de estudo"
-                        "training" -> "Formação"
-                        "course" -> "Curso"
-                        "internship" -> "Estágio"
-                        "remote_work" -> "Trabalho remoto"
-                        "sales" -> "Compra e venda"
-                        "product" -> "Produto"
-                        "service" -> "Serviço"
-                        "project" -> "Projeto"
-                        "talent" -> "Talento"
-                        "partnership" -> "Parceria"
-                        "event" -> "Evento"
-                        "initiative" -> "Iniciativa"
-                        "other" -> "Outras publicações"
-                        else -> "Outra publicação"
-                    }
 
                     addTitle(layout, item.title)
 
                     addText(
                         layout,
-                        "Categoria: $categoryLabel"
+                        "Categoria: ${translatePublicationCategory(item.publication_type)}"
                     )
 
                     addText(layout, item.description)
@@ -1981,6 +1993,7 @@ private fun showExplorePublications() {
 
     addBackButton(layout)
 }
+
 
 
 
