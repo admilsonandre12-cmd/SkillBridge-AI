@@ -2000,6 +2000,7 @@ private fun showMyPublications() {
     addBackButton(layout)
 }
 
+
 private fun showCreatePublication() {
     if (!isAuthenticated) {
         showMessage("Inicia sessão para criar uma publicação.")
@@ -2013,7 +2014,7 @@ private fun showCreatePublication() {
 
     addText(
         layout,
-        "Partilha oportunidades, conhecimentos, serviços, projetos e iniciativas com a comunidade internacional."
+        "Partilha oportunidades, conhecimentos, serviços, produtos, projetos e iniciativas com a comunidade internacional."
     )
 
     addTitle(layout, "Categoria")
@@ -2025,6 +2026,7 @@ private fun showCreatePublication() {
         "course",
         "internship",
         "remote_work",
+        "sales",
         "product",
         "service",
         "project",
@@ -2042,6 +2044,7 @@ private fun showCreatePublication() {
         "Curso",
         "Estágio",
         "Trabalho remoto",
+        "Compra e venda",
         "Produto",
         "Serviço",
         "Projeto",
@@ -2049,7 +2052,7 @@ private fun showCreatePublication() {
         "Parceria",
         "Evento",
         "Iniciativa",
-        "Outra publicação"
+        "Outras publicações"
     )
 
     val typeSpinner = android.widget.Spinner(this)
@@ -2062,7 +2065,10 @@ private fun showCreatePublication() {
 
     layout.addView(typeSpinner)
 
-    fun createInput(hintText: String, multiline: Boolean = false): android.widget.EditText {
+    fun createInput(
+        hintText: String,
+        multiline: Boolean = false
+    ): android.widget.EditText {
         return android.widget.EditText(this).apply {
             hint = hintText
             if (multiline) {
@@ -2103,7 +2109,8 @@ private fun showCreatePublication() {
         val email = emailInput.text.toString().trim()
         val externalUrl = urlInput.text.toString().trim()
 
-        val selectedType = publicationTypes[typeSpinner.selectedItemPosition]
+        val selectedType =
+            publicationTypes[typeSpinner.selectedItemPosition]
 
         if (title.isBlank() || description.isBlank()) {
             showMessage("Preenche o título e a descrição.")
@@ -2160,6 +2167,7 @@ private fun showCreatePublication() {
 
     addBackButton(layout)
 }
+
 
 private fun showPublicationDetails() {
     val layout = createScrollLayout()
