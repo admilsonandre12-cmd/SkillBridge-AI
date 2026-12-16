@@ -3531,6 +3531,12 @@ private fun showAdminMessages() {
         layout,
         "Mensagens recebidas pela SkillBridge AI"
     )
+    addButton(
+    layout,
+    "📢 Gerir publicações e novidades"
+) {
+    showAdminAnnouncements()
+    }
 
     lifecycleScope.launch {
         try {
