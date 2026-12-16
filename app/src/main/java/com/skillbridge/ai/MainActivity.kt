@@ -1812,6 +1812,7 @@ private fun showOpportunities() {
 }
 
 
+
 private fun showExplorePublications() {
     val layout = createScrollLayout()
 
@@ -1842,11 +1843,30 @@ private fun showExplorePublications() {
             } else {
                 publications.forEach { item ->
 
+                    val categoryLabel = when (item.publication_type) {
+                        "job" -> "Emprego"
+                        "scholarship" -> "Bolsa de estudo"
+                        "training" -> "Formação"
+                        "course" -> "Curso"
+                        "internship" -> "Estágio"
+                        "remote_work" -> "Trabalho remoto"
+                        "sales" -> "Compra e venda"
+                        "product" -> "Produto"
+                        "service" -> "Serviço"
+                        "project" -> "Projeto"
+                        "talent" -> "Talento"
+                        "partnership" -> "Parceria"
+                        "event" -> "Evento"
+                        "initiative" -> "Iniciativa"
+                        "other" -> "Outras publicações"
+                        else -> "Outra publicação"
+                    }
+
                     addTitle(layout, item.title)
 
                     addText(
                         layout,
-                        "Categoria: ${item.publication_type}"
+                        "Categoria: $categoryLabel"
                     )
 
                     addText(layout, item.description)
@@ -1872,12 +1892,11 @@ private fun showExplorePublications() {
                             "Ligação: ${item.external_url}"
                         )
                     }
-                    
-addButton(layout, "🔎 Ver detalhes") {
-    selectedPublication = item
-    navigateTo(Screen.PUBLICATION_DETAILS)
-}
 
+                    addButton(layout, "🔎 Ver detalhes") {
+                        selectedPublication = item
+                        navigateTo(Screen.PUBLICATION_DETAILS)
+                    }
 
                     addText(layout, "────────────────────")
                 }
@@ -1898,6 +1917,7 @@ addButton(layout, "🔎 Ver detalhes") {
 
     addBackButton(layout)
 }
+
 
 
 private fun showMyPublications() {
