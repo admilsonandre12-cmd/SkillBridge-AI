@@ -988,7 +988,7 @@ private fun criarBotaoNotificacoes(): android.widget.FrameLayout {
             "correct" to listOf("Resposta correta!", "Correct answer!", "¡Respuesta correcta!", "Bonne réponse !", "Richtige Antwort!", "إجابة صحيحة!", "回答正确！"),
             "incorrect" to listOf("Resposta incorreta.", "Incorrect answer.", "Respuesta incorrecta.", "Mauvaise réponse.", "Falsche Antwort.", "إجابة غير صحيحة.", "回答错误。"),
             "score" to listOf("Pontuação", "Score", "Puntuación", "Score", "Punktzahl", "النتيجة", "分数"),
-            "continue" to listOf("Continuar", "Continue", "Continuar", "Continuer", "Weiter", "متابعة", "继续")
+            "continue" to listOf("Continuar", "Continue", "Continuar", "Continuer", "Weiter", "متابعة", "继续"),
                     "my_publications" to listOf("As minhas publicações", "My publications", "Mis publicaciones", "Mes publications", "Meine Veröffentlichungen", "منشوراتي", "我的 публикаations"),
             "my_publications_description" to listOf(
                 "Aqui podes acompanhar as publicações que criaste e consultar o respetivo estado.",
