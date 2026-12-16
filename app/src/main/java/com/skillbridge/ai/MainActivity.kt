@@ -2086,6 +2086,126 @@ private fun showMyPublications() {
     addBackButton(layout)
 }
 
+private fun showPublicationCategories() {
+    val layout = createScrollLayout()
+
+    addTitle(layout, "📢 Criar publicação")
+
+    addText(
+        layout,
+        "Escolhe uma categoria para partilhares oportunidades com a comunidade internacional."
+    )
+
+    val categories = listOf(
+        Triple("job", "Emprego", "pub_emprego"),
+        Triple("scholarship", "Bolsas de estudo", "pub_bolsas"),
+        Triple("training", "Formação", "pub_formacao"),
+        Triple("course", "Cursos", "pub_cursos"),
+        Triple("internship", "Estágios", "pub_estagios"),
+        Triple("remote_work", "Trabalho remoto", "pub_trabalho_remoto"),
+        Triple("sales", "Compra e venda", "pub_compra_venda"),
+        Triple("product", "Produtos", "pub_produtos"),
+        Triple("service", "Serviços", "pub_servicos"),
+        Triple("project", "Projetos", "pub_projetos"),
+        Triple("talent", "Talentos", "pub_talentos"),
+        Triple("partnership", "Parcerias", "pub_parcerias"),
+        Triple("event", "Eventos", "pub_eventos"),
+        Triple("initiative", "Iniciativas", "pub_iniciativas"),
+        Triple("other", "Outras publicações", "pub_outras_publicacoes")
+    )
+
+    fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    val grid = android.widget.GridLayout(this).apply {
+        columnCount = 2
+        useDefaultMargins = false
+    }
+
+    categories.forEach { category ->
+
+        val (type, title, imageName) = category
+
+        val imageId = resources.getIdentifier(
+            imageName,
+            "drawable",
+            packageName
+        )
+
+        val card = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(android.graphics.Color.WHITE)
+                cornerRadius = dp(14).toFloat()
+                setStroke(
+                    dp(1),
+                    android.graphics.Color.LTGRAY
+                )
+            }
+            clipToOutline = true
+            elevation = dp(3).toFloat()
+        }
+
+        val image = android.widget.ImageView(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(125)
+            )
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            contentDescription = title
+
+            if (imageId != 0) {
+                setImageResource(imageId)
+            } else {
+                setImageResource(android.R.drawable.ic_menu_gallery)
+            }
+        }
+
+        val label = android.widget.TextView(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(android.graphics.Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(6), dp(12), dp(6), dp(12))
+            setBackgroundColor(
+                android.graphics.Color.rgb(13, 71, 135)
+            )
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        card.addView(image)
+        card.addView(label)
+
+        card.setOnClickListener {
+            showCreatePublication(type)
+        }
+
+        val params = android.widget.GridLayout.LayoutParams().apply {
+            width = 0
+            height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            columnSpec = android.widget.GridLayout.spec(
+                android.widget.GridLayout.UNDEFINED,
+                1f
+            )
+            setMargins(dp(6), dp(7), dp(6), dp(7))
+        }
+
+        grid.addView(card, params)
+    }
+
+    layout.addView(grid)
+
+    addBackButton(layout)
+}
+
+
 
 private fun showCreatePublication(initialCategory: String? = null) {
     if (!isAuthenticated) {
