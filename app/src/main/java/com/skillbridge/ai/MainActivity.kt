@@ -2189,6 +2189,7 @@ private fun showCreatePublication() {
 }
 
 
+
 private fun showPublicationDetails() {
     val layout = createScrollLayout()
 
@@ -2206,13 +2207,32 @@ private fun showPublicationDetails() {
         return
     }
 
+    val categoryLabel = when (publication.publication_type) {
+        "job" -> "Emprego"
+        "scholarship" -> "Bolsa de estudo"
+        "training" -> "Formação"
+        "course" -> "Curso"
+        "internship" -> "Estágio"
+        "remote_work" -> "Trabalho remoto"
+        "sales" -> "Compra e venda"
+        "product" -> "Produto"
+        "service" -> "Serviço"
+        "project" -> "Projeto"
+        "talent" -> "Talento"
+        "partnership" -> "Parceria"
+        "event" -> "Evento"
+        "initiative" -> "Iniciativa"
+        "other" -> "Outras publicações"
+        else -> "Outra publicação"
+    }
+
     addTitle(layout, "📄 Detalhes da publicação")
 
     addTitle(layout, publication.title)
 
     addText(
         layout,
-        "Categoria: ${publication.publication_type}"
+        "Categoria: $categoryLabel"
     )
 
     addTitle(layout, "Descrição")
@@ -2258,9 +2278,18 @@ private fun showPublicationDetails() {
         publication.price != null &&
         publication.price > 0
     ) {
+        val priceLabel = if (
+            publication.publication_type == "sales" ||
+            publication.publication_type == "product"
+        ) {
+            "Preço de venda"
+        } else {
+            "Preço"
+        }
+
         addText(
             layout,
-            "Preço: ${publication.price} ${publication.currency ?: ""}"
+            "$priceLabel: ${publication.price} ${publication.currency ?: ""}"
         )
     }
 
@@ -2286,6 +2315,7 @@ private fun showPublicationDetails() {
 
     addBackButton(layout)
 }
+
 
 
     private fun showCategory(title: String, description: String) {
