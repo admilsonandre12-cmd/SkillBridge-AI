@@ -989,6 +989,29 @@ private fun criarBotaoNotificacoes(): android.widget.FrameLayout {
             "incorrect" to listOf("Resposta incorreta.", "Incorrect answer.", "Respuesta incorrecta.", "Mauvaise réponse.", "Falsche Antwort.", "إجابة غير صحيحة.", "回答错误。"),
             "score" to listOf("Pontuação", "Score", "Puntuación", "Score", "Punktzahl", "النتيجة", "分数"),
             "continue" to listOf("Continuar", "Continue", "Continuar", "Continuer", "Weiter", "متابعة", "继续")
+                    "my_publications" to listOf("As minhas publicações", "My publications", "Mis publicaciones", "Mes publications", "Meine Veröffentlichungen", "منشوراتي", "我的 публикаations"),
+            "my_publications_description" to listOf(
+                "Aqui podes acompanhar as publicações que criaste e consultar o respetivo estado.",
+                "Here you can track the publications you created and check their status.",
+                "Aquí puedes consultar las publicaciones que has creado y su estado.",
+                "Ici, vous pouvez suivre vos publications et consulter leur état.",
+                "Hier kannst du deine Veröffentlichungen und ihren Status verfolgen.",
+                "هنا يمكنك متابعة المنشورات التي أنشأتها والتحقق من حالتها.",
+                "在这里，你可以查看自己创建的发布内容及其状态。"
+            ),
+            "publication_not_found" to listOf("Publicação não encontrada", "Publication not found", "Publicación no encontrada", "Publication introuvable", "Veröffentlichung nicht gefunden", "المنشور غير موجود", "未找到发布内容"),
+            "publication_category" to listOf("Categoria", "Category", "Categoría", "Catégorie", "Kategorie", "الفئة", "类别"),
+            "publication_status" to listOf("Estado", "Status", "Estado", "Statut", "Status", "الحالة", "状态"),
+            "publication_country" to listOf("País", "Country", "País", "Pays", "Land", "البلد", "国家"),
+            "country_not_indicated" to listOf("Não indicado", "Not specified", "No indicado", "Non indiqué", "Nicht angegeben", "غير محدد", "未注明"),
+            "no_publications" to listOf("Ainda não criaste nenhuma publicação.", "You haven't created any publications yet.", "Todavía no has creado ninguna publicación.", "Vous n'avez encore créé aucune publication.", "Du hast noch keine Veröffentlichungen erstellt.", "لم تنشئ أي منشورات بعد.", "你还没有创建任何发布内容。"),
+            "status_pending" to listOf("A aguardar aprovação", "Awaiting approval", "Pendiente de aprobación", "En attente d'approbation", "Wartet auf Genehmigung", "بانتظار الموافقة", "等待审核"),
+            "status_published" to listOf("Publicada", "Published", "Publicada", "Publiée", "Veröffentlicht", "تم النشر", "已发布"),
+            "status_rejected" to listOf("Rejeitada", "Rejected", "Rechazada", "Rejetée", "Abgelehnt", "مرفوضة", "已拒绝"),
+            "status_closed" to listOf("Encerrada", "Closed", "Cerrada", "Clôturée", "Geschlossen", "مغلقة", "已关闭"),
+            "session_expired" to listOf("A tua sessão terminou. Inicia sessão novamente.", "Your session has expired. Please sign in again.", "Tu sesión ha caducado. Inicia sesión de nuevo.", "Votre session a expiré. Veuillez vous reconnecter.", "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.", "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.", "你的会话已过期，请重新登录。"),
+            "user_not_identified" to listOf("Não foi possível identificar o utilizador.", "Unable to identify the user.", "No se pudo identificar al usuario.", "Impossible d'identifier l'utilisateur.", "Der Benutzer konnte nicht identifiziert werden.", "تعذر تحديد هوية المستخدم.", "无法识别用户。"),
+            "error_loading_publications" to listOf("Erro ao carregar as tuas publicações", "Error loading your publications", "Error al cargar tus publicaciones", "Erreur lors du chargement de vos publications", "Fehler beim Laden deiner Veröffentlichungen", "حدث خطأ أثناء تحميل منشوراتك", "加载你的发布内容时出错")
         )
 
         val index = when {
@@ -1004,6 +1027,47 @@ private fun criarBotaoNotificacoes(): android.widget.FrameLayout {
 
         return translations[key]?.get(index) ?: key
     }
+    
+private fun translatePublicationCategory(category: String): String {
+    val language = resources.configuration.locales[0].language
+
+    val index = when (language) {
+        "pt" -> 0
+        "en" -> 1
+        "es" -> 2
+        "fr" -> 3
+        "de" -> 4
+        "ar" -> 5
+        "zh" -> 6
+        else -> 0
+    }
+
+    val translations = mapOf(
+        "employment" to listOf(
+            "Emprego", "Employment", "Empleo",
+            "Emploi", "Beschäftigung", "التوظيف", "就业"
+        ),
+        "scholarships" to listOf(
+            "Bolsas de estudo", "Scholarships", "Becas",
+            "Bourses d'études", "Stipendien", "المنح الدراسية", "奖学金"
+        ),
+        "training" to listOf(
+            "Formação", "Training", "Formación",
+            "Formation", "Ausbildung", "التدريب", "培训"
+        ),
+        "remote_work" to listOf(
+            "Trabalho remoto", "Remote Work", "Trabajo remoto",
+            "Télétravail", "Fernarbeit", "العمل عن بعد", "远程工作"
+        ),
+        "sales" to listOf(
+            "Vendas", "Sales", "Ventas",
+            "Ventes", "Verkauf", "المبيعات", "销售"
+        )
+    )
+
+    return translations[category]?.get(index) ?: category
+}
+
 
     
 private fun createLayout(): LinearLayout {
@@ -1922,18 +1986,18 @@ private fun showExplorePublications() {
 
 private fun showMyPublications() {
     if (!isAuthenticated) {
-        showMessage("Inicia sessão para consultar as tuas publicações.")
+        showMessage(label("session_expired"))
         showLoginDialog()
         return
     }
 
     val layout = createScrollLayout()
 
-    addTitle(layout, "📂 As minhas publicações")
+    addTitle(layout, "📂 ${label("my_publications")}")
 
     addText(
         layout,
-        "Aqui podes acompanhar as publicações que criaste e consultar o respetivo estado."
+        label("my_publications_description")
     )
 
     lifecycleScope.launch {
@@ -1942,14 +2006,14 @@ private fun showMyPublications() {
 
             if (session == null) {
                 isAuthenticated = false
-                showMessage("A tua sessão terminou. Inicia sessão novamente.")
+                showMessage(label("session_expired"))
                 showLoginDialog()
                 return@launch
             }
 
             val userId = session.user?.id
                 ?: throw IllegalStateException(
-                    "Não foi possível identificar o utilizador."
+                    label("user_not_identified")
                 )
 
             val publications = supabase
@@ -1965,7 +2029,7 @@ private fun showMyPublications() {
             if (publications.isEmpty()) {
                 addText(
                     layout,
-                    "Ainda não criaste nenhuma publicação."
+                    label("no_publications")
                 )
             } else {
                 publications.forEach { item ->
@@ -1974,27 +2038,29 @@ private fun showMyPublications() {
 
                     addText(
                         layout,
-                        "Categoria: ${item.publication_type}"
+                        translatePublicationCategory(item.publication_type)
                     )
 
                     addText(layout, item.description)
 
+                    val translatedStatus = when (item.status) {
+                        "pending" -> label("status_pending")
+                        "published" -> label("status_published")
+                        "rejected" -> label("status_rejected")
+                        "closed" -> label("status_closed")
+                        else -> item.status
+                    }
+
                     addText(
                         layout,
-                        "Estado: ${
-                            when (item.status) {
-                                "pending" -> "A aguardar aprovação"
-                                "published" -> "Publicada"
-                                "rejected" -> "Rejeitada"
-                                "closed" -> "Encerrada"
-                                else -> item.status
-                            }
-                        }"
+                        "${label("publication_status")}: $translatedStatus"
                     )
 
                     addText(
                         layout,
-                        "País: ${item.country ?: "Não indicado"}"
+                        "${label("publication_country")}: ${
+                            item.country ?: label("country_not_indicated")
+                        }"
                     )
 
                     addText(
@@ -2012,7 +2078,7 @@ private fun showMyPublications() {
             )
 
             showMessage(
-                "Erro ao carregar as tuas publicações: ${e.message}"
+                "${label("error_loading_publications")}: ${e.message}"
             )
         }
     }
