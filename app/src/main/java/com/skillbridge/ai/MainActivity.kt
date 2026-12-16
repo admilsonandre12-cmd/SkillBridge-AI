@@ -1124,31 +1124,6 @@ private fun showMainMenu() {
         .show()
 }
 
-
-        val destinations = arrayOf(
-            Screen.ACCOUNT,
-            Screen.HOME,
-            Screen.LEARNING,
-            Screen.OPPORTUNITIES,
-            Screen.EMPLOYMENT,
-            Screen.SCHOLARSHIPS,
-            Screen.TRAINING,
-            Screen.REMOTE_WORK,
-            Screen.ASSISTANT,
-            Screen.ABOUT,
-            Screen.CONTACT,
-            Screen.SETTINGS
-        )
-
-        AlertDialog.Builder(this)
-            .setTitle("SkillBridge AI")
-            .setItems(options) { _, which ->
-                navigateTo(destinations[which])
-            }
-            .setNegativeButton("Fechar", null)
-            .show()
-    }
-
     
 private fun addTitle(layout: LinearLayout, text: String) {
     val title = TextView(this).apply {
