@@ -2349,7 +2349,7 @@ if (initialPosition >= 0) {
                     city = city.ifBlank { null },
                     contact_email = email.ifBlank { null },
                     external_url = externalUrl.ifBlank { null },
-                    status = "pending"
+                    status = "published"
                 )
 
                 supabase
@@ -2357,8 +2357,8 @@ if (initialPosition >= 0) {
                     .insert(publication)
 
                 showMessage(
-                    "Publicação submetida! Aguarda a aprovação da plataforma."
-                )
+    "Publicação publicada com sucesso!"
+)
 
                 navigateTo(Screen.MY_PUBLICATIONS)
 
