@@ -1439,6 +1439,7 @@ private fun showWelcomeScreen() {
     setContentView(layout)
 }
 
+
 private fun showHome() {
     val layout = createScrollLayout()
 
@@ -1475,7 +1476,8 @@ private fun showHome() {
         title: String,
         description: String,
         buttonText: String,
-        screen: Screen
+        screen: Screen,
+        publicationCategory: String? = null
     ) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1506,7 +1508,12 @@ private fun showHome() {
         card.addView(detail)
 
         card.addView(criarBotao(buttonText) {
-            navigateTo(screen)
+            if (publicationCategory != null) {
+                selectedPublicationCategory = publicationCategory
+                navigateTo(Screen.EXPLORE_PUBLICATIONS)
+            } else {
+                navigateTo(screen)
+            }
         })
 
         val params = LinearLayout.LayoutParams(
@@ -1538,7 +1545,8 @@ private fun showHome() {
         "Emprego",
         "Encontra oportunidades profissionais.",
         "Explorar emprego",
-        Screen.EMPLOYMENT
+        Screen.EMPLOYMENT,
+        "job"
     )
 
     addHomeCard(
@@ -1546,7 +1554,8 @@ private fun showHome() {
         "Bolsas de estudo",
         "Descobre bolsas e possibilidades de financiamento.",
         "Ver bolsas",
-        Screen.SCHOLARSHIPS
+        Screen.SCHOLARSHIPS,
+        "scholarship"
     )
 
     addHomeCard(
@@ -1554,7 +1563,8 @@ private fun showHome() {
         "Formação",
         "Encontra formações para desenvolver o teu potencial.",
         "Ver formações",
-        Screen.TRAINING
+        Screen.TRAINING,
+        "training"
     )
 
     addHomeCard(
@@ -1562,7 +1572,8 @@ private fun showHome() {
         "Trabalho remoto",
         "Explora oportunidades de trabalho à distância.",
         "Ver trabalho remoto",
-        Screen.REMOTE_WORK
+        Screen.REMOTE_WORK,
+        "remote_work"
     )
 
     addHomeCard(
@@ -1581,22 +1592,24 @@ private fun showHome() {
     addButton(layout, "🌐 Alterar idioma") {
         navigateTo(Screen.SETTINGS)
     }
+
     if (isAuthenticated) {
+        addButton(layout, "👤 O meu perfil") {
+            navigateTo(Screen.PROFILE)
+        }
 
-    addButton(layout, "👤 O meu perfil") {
-        navigateTo(Screen.PROFILE)
+        addButton(layout, "📥 Mensagens recebidas") {
+            navigateTo(Screen.USER_MESSAGES)
+        }
     }
 
-    addButton(layout, "📥 Mensagens recebidas") {
-        navigateTo(Screen.USER_MESSAGES)
-    }
-    }
     if (isAdmin) {
-    addButton(layout, "🔒 Administração — Mensagens") {
-        navigateTo(Screen.ADMIN_MESSAGES)
-    }
+        addButton(layout, "🔒 Administração — Mensagens") {
+            navigateTo(Screen.ADMIN_MESSAGES)
+        }
     }
 }
+
 
 
     private fun showDashboard() {
