@@ -1320,7 +1320,7 @@ private fun renderScreen() {
 
         // Marketplace e publicações
         Screen.EXPLORE_PUBLICATIONS -> showExplorePublications()
-        Screen.CREATE_PUBLICATION -> showCreatePublication()
+        Screen.CREATE_PUBLICATION -> showPublicationCategories()
         Screen.MY_PUBLICATIONS -> showMyPublications()
         Screen.PUBLICATION_DETAILS -> showPublicationDetails()
 
@@ -2087,7 +2087,7 @@ private fun showMyPublications() {
 }
 
 
-private fun showCreatePublication() {
+private fun showCreatePublication(initialCategory: String? = null) {
     if (!isAuthenticated) {
         showMessage("Inicia sessão para criar uma publicação.")
         showLoginDialog()
@@ -2148,6 +2148,11 @@ private fun showCreatePublication() {
         android.R.layout.simple_spinner_dropdown_item,
         typeLabels
     )
+    val initialPosition = publicationTypes.indexOf(initialCategory)
+
+if (initialPosition >= 0) {
+    typeSpinner.setSelection(initialPosition)
+}
 
     layout.addView(typeSpinner)
 
