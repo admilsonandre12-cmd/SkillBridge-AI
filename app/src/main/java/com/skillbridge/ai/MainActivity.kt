@@ -3799,6 +3799,7 @@ addButton(layout, "➕ Criar novo anúncio") {
     addBackButton(layout)
 }
 
+
 private fun showCreateAnnouncement() {
 
     val container = LinearLayout(this).apply {
@@ -3836,7 +3837,7 @@ private fun showCreateAnnouncement() {
     }
 
     val deadlineInput = EditText(this).apply {
-        hint = "Prazo de candidatura"
+        hint = "Prazo de candidatura (DD/MM/AAAA)"
     }
 
     val urlInput = EditText(this).apply {
@@ -3896,6 +3897,39 @@ private fun showCreateAnnouncement() {
                     return@setOnClickListener
                 }
 
+                val deadline = deadlineInput.text.toString().trim()
+
+                // Converter a data portuguesa para ISO.
+                val deadlineIso = if (deadline.isBlank()) {
+                    null
+                } else {
+                    try {
+                        val parsedDate = try {
+                            java.time.LocalDate.parse(
+                                deadline,
+                                java.time.format.DateTimeFormatter
+                                    .ofPattern("dd/MM/uuuu")
+                                    .withResolverStyle(
+                                        java.time.format.ResolverStyle.STRICT
+                                    )
+                            )
+                        } catch (_: Exception) {
+                            java.time.LocalDate.parse(
+                                deadline,
+                                java.time.format.DateTimeFormatter.ISO_LOCAL_DATE
+                            )
+                        }
+
+                        parsedDate.toString()
+
+                    } catch (_: Exception) {
+                        showMessage(
+                            "Data inválida. Utiliza DD/MM/AAAA, por exemplo 20/12/2026."
+                        )
+                        return@setOnClickListener
+                    }
+                }
+
                 lifecycleScope.launch {
                     try {
 
@@ -3915,9 +3949,6 @@ private fun showCreateAnnouncement() {
                             val requirements =
                                 requirementsInput.text.toString().trim()
 
-                            val deadline =
-                                deadlineInput.text.toString().trim()
-
                             val url =
                                 urlInput.text.toString().trim()
 
@@ -3930,8 +3961,8 @@ private fun showCreateAnnouncement() {
                             if (requirements.isNotBlank())
                                 put("requirements", requirements)
 
-                            if (deadline.isNotBlank())
-                                put("deadline", deadline)
+                            if (deadlineIso != null)
+                                put("deadline", deadlineIso)
 
                             if (url.isNotBlank())
                                 put("application_url", url)
@@ -3964,6 +3995,7 @@ private fun showCreateAnnouncement() {
 
     dialog.show()
 }
+
 
 
 
