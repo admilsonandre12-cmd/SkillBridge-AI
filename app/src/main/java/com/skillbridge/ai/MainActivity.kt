@@ -1440,6 +1440,7 @@ private fun showWelcomeScreen() {
 }
 
 
+
 private fun showHome() {
     val layout = createScrollLayout()
 
@@ -1458,13 +1459,26 @@ private fun showHome() {
         navigateTo(Screen.DASHBOARD)
     }
 
-    addButton(layout, "🔐 Iniciar sessão / Criar conta") {
+    // Botão sempre disponível, inclusive para visitantes
+    addButton(layout, "Iniciar sessão / Criar conta") {
         navigateTo(Screen.ACCOUNT)
+    }
+
+    addButton(layout, "Aprendizagem") {
+        navigateTo(Screen.LEARNING)
+    }
+
+    addButton(layout, "Oportunidades") {
+        navigateTo(Screen.OPPORTUNITIES)
+    }
+
+    addButton(layout, "Assistente AI") {
+        navigateTo(Screen.ASSISTANT)
     }
 
     val sectionTitle = TextView(this).apply {
         text = "DESCOBRE O QUE PODES ALCANÇAR"
-        textSize = 15f
+        textSize = 17f
         setTextColor(Color.rgb(16, 43, 80))
         setTypeface(null, android.graphics.Typeface.BOLD)
         setPadding(dp(8), dp(24), dp(8), dp(14))
@@ -1472,16 +1486,15 @@ private fun showHome() {
     layout.addView(sectionTitle)
 
     fun addHomeCard(
-        icon: String,
+        imageRes: Int,
         title: String,
         description: String,
         buttonText: String,
-        screen: Screen,
         publicationCategory: String? = null
     ) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(18))
+            setPadding(dp(12), dp(12), dp(12), dp(16))
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Color.WHITE)
                 cornerRadius = dp(18).toFloat()
@@ -1490,8 +1503,21 @@ private fun showHome() {
             elevation = dp(3).toFloat()
         }
 
+        val image = android.widget.ImageView(this).apply {
+            setImageResource(imageRes)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            adjustViewBounds = false
+        }
+
+        val imageParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(155)
+        )
+        imageParams.bottomMargin = dp(14)
+        card.addView(image, imageParams)
+
         val heading = TextView(this).apply {
-            text = "$icon  $title"
+            text = title
             textSize = 19f
             setTextColor(Color.rgb(16, 43, 80))
             setTypeface(null, android.graphics.Typeface.BOLD)
@@ -1508,80 +1534,150 @@ private fun showHome() {
         card.addView(detail)
 
         card.addView(criarBotao(buttonText) {
-            if (publicationCategory != null) {
-                selectedPublicationCategory = publicationCategory
-                navigateTo(Screen.EXPLORE_PUBLICATIONS)
-            } else {
-                navigateTo(screen)
-            }
+            selectedPublicationCategory = publicationCategory
+            navigateTo(Screen.EXPLORE_PUBLICATIONS)
         })
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        params.bottomMargin = dp(14)
+        params.bottomMargin = dp(16)
         layout.addView(card, params)
     }
 
+    // 01 - Emprego
     addHomeCard(
-        "📚",
-        "Aprendizagem",
-        "Desenvolve competências e aprende ao teu ritmo.",
-        "Explorar aprendizagem",
-        Screen.LEARNING
-    )
-
-    addHomeCard(
-        "🌍",
-        "Oportunidades",
-        "Descobre oportunidades nacionais e internacionais.",
-        "Ver oportunidades",
-        Screen.OPPORTUNITIES
-    )
-
-    addHomeCard(
-        "💼",
+        R.drawable.img_01_emprego,
         "Emprego",
         "Encontra oportunidades profissionais.",
         "Explorar emprego",
-        Screen.EMPLOYMENT,
         "job"
     )
 
+    // 02 - Bolsas de estudo
     addHomeCard(
-        "🎓",
+        R.drawable.img_02_bolsas_de_estudo,
         "Bolsas de estudo",
         "Descobre bolsas e possibilidades de financiamento.",
-        "Ver bolsas",
-        Screen.SCHOLARSHIPS,
+        "Ver bolsas de estudo",
         "scholarship"
     )
 
+    // 03 - Formação
     addHomeCard(
-        "📖",
+        R.drawable.img_03_formacao,
         "Formação",
         "Encontra formações para desenvolver o teu potencial.",
         "Ver formações",
-        Screen.TRAINING,
         "training"
     )
 
+    // 04 - Cursos
     addHomeCard(
-        "🌐",
+        R.drawable.img_04_cursos,
+        "Cursos",
+        "Descobre cursos e novas oportunidades de aprendizagem.",
+        "Explorar cursos",
+        "course"
+    )
+
+    // 05 - Estágios
+    addHomeCard(
+        R.drawable.img_05_estagios,
+        "Estágios",
+        "Encontra oportunidades para ganhar experiência profissional.",
+        "Ver estágios",
+        "internship"
+    )
+
+    // 06 - Trabalho remoto
+    addHomeCard(
+        R.drawable.img_06_trabalho_remoto,
         "Trabalho remoto",
         "Explora oportunidades de trabalho à distância.",
         "Ver trabalho remoto",
-        Screen.REMOTE_WORK,
         "remote_work"
     )
 
+    // 07 - Compra e venda
     addHomeCard(
-        "🤖",
-        "Assistente AI",
-        "Recebe orientação inteligente para os teus objectivos.",
-        "Conversar com AI",
-        Screen.ASSISTANT
+        R.drawable.img_07_compra_e_venda,
+        "Compra e venda",
+        "Descobre oportunidades de compra e venda na plataforma.",
+        "Explorar compra e venda"
+    )
+
+    // 08 - Produtos
+    addHomeCard(
+        R.drawable.img_08_produtos,
+        "Produtos",
+        "Descobre produtos publicados na SkillBridge AI.",
+        "Ver produtos",
+        "product"
+    )
+
+    // 09 - Serviços
+    addHomeCard(
+        R.drawable.img_09_servicos,
+        "Serviços",
+        "Encontra serviços e soluções disponíveis.",
+        "Ver serviços",
+        "service"
+    )
+
+    // 10 - Projetos
+    addHomeCard(
+        R.drawable.img_10_projetos,
+        "Projetos",
+        "Descobre projetos e novas possibilidades de colaboração.",
+        "Explorar projetos",
+        "project"
+    )
+
+    // 11 - Talentos
+    addHomeCard(
+        R.drawable.img_11_talentos,
+        "Talentos",
+        "Descobre profissionais e os seus talentos.",
+        "Explorar talentos",
+        "talent"
+    )
+
+    // 12 - Parcerias
+    addHomeCard(
+        R.drawable.img_12_parcerias,
+        "Parcerias",
+        "Encontra oportunidades de colaboração e parceria.",
+        "Ver parcerias",
+        "partnership"
+    )
+
+    // 13 - Eventos
+    addHomeCard(
+        R.drawable.img_13_eventos,
+        "Eventos",
+        "Descobre eventos e atividades relevantes.",
+        "Ver eventos",
+        "event"
+    )
+
+    // 14 - Iniciativas
+    addHomeCard(
+        R.drawable.img_14_iniciativas,
+        "Iniciativas",
+        "Conhece iniciativas e oportunidades de participação.",
+        "Ver iniciativas",
+        "initiative"
+    )
+
+    // 15 - Outras publicações
+    addHomeCard(
+        R.drawable.img_15_outras_publicacoes,
+        "Outras publicações",
+        "Descobre outras oportunidades e publicações.",
+        "Ver publicações",
+        "other"
     )
 
     addText(
@@ -1609,6 +1705,7 @@ private fun showHome() {
         }
     }
 }
+
 
 
 
