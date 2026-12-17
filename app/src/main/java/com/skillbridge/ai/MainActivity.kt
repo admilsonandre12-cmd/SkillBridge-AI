@@ -2411,7 +2411,9 @@ publications.forEach { item ->
         authorRow.addView(authorLabel)
     }
 
+    if (supabase.auth.currentUserOrNull() != null) {
     layout.addView(authorRow)
+    }
 
     addTitle(layout, item.title)
 
@@ -2446,42 +2448,6 @@ publications.forEach { item ->
     addText(layout, "────────────────────")
 }
 
-
-                    addText(
-                        layout,
-                        "Categoria: ${translatePublicationCategory(item.publication_type)}"
-                    )
-
-                    addText(layout, item.description)
-
-                    if (!item.country.isNullOrBlank()) {
-                        addText(layout, "País: ${item.country}")
-                    }
-
-                    if (!item.city.isNullOrBlank()) {
-                        addText(layout, "Cidade: ${item.city}")
-                    }
-
-                    if (!item.contact_email.isNullOrBlank()) {
-                        addText(
-                            layout,
-                            "Contacto: ${item.contact_email}"
-                        )
-                    }
-
-                    if (!item.external_url.isNullOrBlank()) {
-                        addText(
-                            layout,
-                            "Ligação: ${item.external_url}"
-                        )
-                    }
-
-                    addButton(layout, "🔎 Ver detalhes") {
-                        selectedPublication = item
-                        navigateTo(Screen.PUBLICATION_DETAILS)
-                    }
-
-                    addText(layout, "────────────────────")
                 }
             }
 
