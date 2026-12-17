@@ -762,6 +762,7 @@ private fun chooseAvatar() {
     avatarPicker.launch("image/*")
 }
 
+
 private fun uploadAvatar(uri: android.net.Uri) {
 
     lifecycleScope.launch {
@@ -773,23 +774,22 @@ private fun uploadAvatar(uri: android.net.Uri) {
                 return@launch
             }
 
-            val imageBytes = contentResolver.openInputStream(uri)
-                ?.use { it.readBytes() }
-                ?: throw Exception("Não foi possível ler a fotografia.")
+            val imageBytes = withContext(Dispatchers.IO) {
+                compressAvatar(uri)
+            }
 
             val fileName = "${user.id}/avatar.jpg"
 
             supabase.storage
-    .from("avatars")
-    .upload(
-        path = fileName,
-        data = imageBytes
-    ) {
-        upsert = true
-    }
+                .from("avatars")
+                .upload(
+                    path = fileName,
+                    data = imageBytes
+                ) {
+                    upsert = true
+                }
 
             showMessage("Fotografia enviada com sucesso!")
-
             showProfile()
 
         } catch (e: Exception) {
@@ -799,6 +799,85 @@ private fun uploadAvatar(uri: android.net.Uri) {
         }
     }
 }
+
+private fun compressAvatar(uri: android.net.Uri): ByteArray {
+
+    val maxDimension = 1024
+
+    val bounds = BitmapFactory.Options().apply {
+        inJustDecodeBounds = true
+    }
+
+    contentResolver.openInputStream(uri)?.use { stream ->
+        BitmapFactory.decodeStream(stream, null, bounds)
+    } ?: throw Exception("Não foi possível abrir a fotografia.")
+
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        throw Exception("Imagem inválida.")
+    }
+
+    var sampleSize = 1
+
+    while (
+        bounds.outWidth / sampleSize > maxDimension * 2 ||
+        bounds.outHeight / sampleSize > maxDimension * 2
+    ) {
+        sampleSize *= 2
+    }
+
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sampleSize
+    }
+
+    val originalBitmap = contentResolver
+        .openInputStream(uri)
+        ?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        } ?: throw Exception("Não foi possível processar a fotografia.")
+
+    var finalBitmap: Bitmap? = null
+
+    try {
+        val scale = minOf(
+            1f,
+            maxDimension.toFloat() / originalBitmap.width,
+            maxDimension.toFloat() / originalBitmap.height
+        )
+
+        finalBitmap = if (scale < 1f) {
+            Bitmap.createScaledBitmap(
+                originalBitmap,
+                (originalBitmap.width * scale).toInt().coerceAtLeast(1),
+                (originalBitmap.height * scale).toInt().coerceAtLeast(1),
+                true
+            )
+        } else {
+            originalBitmap
+        }
+
+        val output = ByteArrayOutputStream()
+
+        val success = finalBitmap.compress(
+            Bitmap.CompressFormat.JPEG,
+            90,
+            output
+        )
+
+        if (!success) {
+            throw Exception("Não foi possível comprimir a fotografia.")
+        }
+
+        return output.toByteArray()
+
+    } finally {
+        if (finalBitmap !== originalBitmap) {
+            finalBitmap?.recycle()
+        }
+
+        originalBitmap.recycle()
+    }
+}
+
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
