@@ -800,20 +800,32 @@ private fun uploadAvatar(uri: android.net.Uri) {
     }
 }
 
+
 private fun compressAvatar(uri: android.net.Uri): ByteArray {
 
     val maxDimension = 1024
 
+    // Ler a fotografia uma única vez.
+    val inputBytes = contentResolver
+        .openInputStream(uri)
+        ?.use { it.readBytes() }
+        ?: throw Exception("Não foi possível carregar a fotografia.")
+
+    if (inputBytes.isEmpty()) {
+        throw Exception("A fotografia está vazia.")
+    }
+
+    // Obter as dimensões.
     val bounds = BitmapFactory.Options().apply {
         inJustDecodeBounds = true
     }
 
-    contentResolver.openInputStream(uri)?.use { stream ->
-        BitmapFactory.decodeStream(stream, null, bounds)
-    } ?: throw Exception("Não foi possível abrir a fotografia.")
+    BitmapFactory.decodeByteArray(
+        inputBytes, 0, inputBytes.size, bounds
+    )
 
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-        throw Exception("Imagem inválida.")
+        throw Exception("Formato de fotografia inválido.")
     }
 
     var sampleSize = 1
@@ -829,11 +841,9 @@ private fun compressAvatar(uri: android.net.Uri): ByteArray {
         inSampleSize = sampleSize
     }
 
-    val originalBitmap = contentResolver
-        .openInputStream(uri)
-        ?.use { stream ->
-            BitmapFactory.decodeStream(stream, null, options)
-        } ?: throw Exception("Não foi possível processar a fotografia.")
+    val originalBitmap = BitmapFactory.decodeByteArray(
+        inputBytes, 0, inputBytes.size, options
+    ) ?: throw Exception("Não foi possível processar a fotografia.")
 
     var finalBitmap: Bitmap? = null
 
@@ -857,13 +867,12 @@ private fun compressAvatar(uri: android.net.Uri): ByteArray {
 
         val output = ByteArrayOutputStream()
 
-        val success = finalBitmap.compress(
-            Bitmap.CompressFormat.JPEG,
-            90,
-            output
-        )
-
-        if (!success) {
+        if (!finalBitmap.compress(
+                Bitmap.CompressFormat.JPEG,
+                90,
+                output
+            )
+        ) {
             throw Exception("Não foi possível comprimir a fotografia.")
         }
 
@@ -877,6 +886,7 @@ private fun compressAvatar(uri: android.net.Uri): ByteArray {
         originalBitmap.recycle()
     }
 }
+
 
 
     private fun dp(value: Int): Int =
