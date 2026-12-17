@@ -1093,10 +1093,10 @@ private fun createLayout(): LinearLayout {
     }
 
     
+
 private fun addMenuBar(layout: LinearLayout) {
-    val bar = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
+
+    val bar = android.widget.FrameLayout(this).apply {
         setPadding(dp(14), dp(6), dp(10), dp(6))
         background = android.graphics.drawable.GradientDrawable().apply {
             setColor(Color.WHITE)
@@ -1105,26 +1105,48 @@ private fun addMenuBar(layout: LinearLayout) {
         elevation = dp(3).toFloat()
     }
 
+    // Logótipo rigorosamente ao centro
     val brand = TextView(this).apply {
         text = "✦ SkillBridge AI"
         textSize = 19f
         setTextColor(Color.rgb(16, 43, 80))
         setTypeface(null, android.graphics.Typeface.BOLD)
+        gravity = Gravity.CENTER
     }
 
+    val brandParams = android.widget.FrameLayout.LayoutParams(
+        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+        dp(52),
+        Gravity.CENTER
+    )
+    bar.addView(brand, brandParams)
+
+    // Menu à esquerda
+    val menuButton = criarBotao("☰ Menu") {
+        showMainMenu()
+    }
+
+    val menuParams = android.widget.FrameLayout.LayoutParams(
+        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+        dp(48),
+        Gravity.START or Gravity.CENTER_VERTICAL
+    )
+    bar.addView(menuButton, menuParams)
+
+    // Sino de notificações à direita
     val notificationButton = criarBotaoNotificacoes()
 
-val menuButton = criarBotao("☰ Menu") {
-    showMainMenu()
-}
-
-    bar.addView(brand, LinearLayout.LayoutParams(0, dp(52), 1f))
-bar.addView(notificationButton)
-bar.addView(menuButton)
+    val notificationParams =
+        android.widget.FrameLayout.LayoutParams(
+            dp(52),
+            dp(52),
+            Gravity.END or Gravity.CENTER_VERTICAL
+        )
+    bar.addView(notificationButton, notificationParams)
 
     val barParams = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
+        dp(64)
     )
     barParams.bottomMargin = dp(16)
     layout.addView(bar, barParams)
@@ -1140,6 +1162,7 @@ bar.addView(menuButton)
     dividerParams.bottomMargin = dp(20)
     layout.addView(divider, dividerParams)
 }
+
 
 
     
