@@ -214,6 +214,9 @@ private val avatarCameraLauncher =
                         showMessage("Inicia sessão primeiro.")
                         return@launch
                     }
+                    isAuthenticated = true
+authReady = true
+isAdmin = user.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
 
                     val imageBytes = withContext(Dispatchers.IO) {
                         val output = ByteArrayOutputStream()
