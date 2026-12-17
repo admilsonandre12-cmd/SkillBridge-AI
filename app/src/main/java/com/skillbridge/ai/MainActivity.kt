@@ -199,6 +199,7 @@ private val avatarPicker =
         }
     }
     
+
 private val avatarCameraLauncher =
     registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview()
@@ -207,47 +208,37 @@ private val avatarCameraLauncher =
         if (bitmap != null) {
             lifecycleScope.launch {
                 try {
-                    supabase.auth.awaitInitialization()
-                    val user = supabase.auth.currentUserOrNull()
-
-                    if (user == null) {
-                        showMessage("Inicia sessão primeiro.")
-                        return@launch
-                    }
-                    isAuthenticated = true
-authReady = true
-isAdmin = user.id == "4e720742-f7d9-4c77-9334-d3fea7338665"
-
                     val imageBytes = withContext(Dispatchers.IO) {
                         val output = ByteArrayOutputStream()
+
                         bitmap.compress(
                             Bitmap.CompressFormat.JPEG,
                             90,
                             output
                         )
+
                         output.toByteArray()
                     }
 
-                    val fileName = "${user.id}/avatar.jpg"
-
-                    supabase.storage
-                        .from("avatars")
-                        .upload(
-                            path = fileName,
-                            data = imageBytes
-                        ) {
-                            upsert = true
-                        }
-
-                    showMessage("Fotografia enviada com sucesso!")
-                    showProfile()
+                    uploadAvatarBytes(imageBytes)
 
                 } catch (e: Exception) {
-                    showMessage("Erro ao enviar fotografia: ${e.message}")
+                    android.util.Log.e(
+                        "SKILLBRIDGE_AVATAR",
+                        "Erro ao enviar fotografia da câmara",
+                        e
+                    )
+
+                    showMessage(
+                        "Erro ao enviar fotografia: ${e.message}"
+                    )
+                } finally {
+                    bitmap.recycle()
                 }
             }
         }
     }
+
 
 
     private var profileImageView: ImageView? = null
@@ -617,6 +608,7 @@ if (isRecoveryLink && isAuthenticated) {
     
 
 
+
 private fun loadAvatar(
     userId: String,
     imageView: ImageView
@@ -627,17 +619,27 @@ private fun loadAvatar(
 
     if (userId.isBlank()) return
 
-    // Visitantes sem sessão não carregam avatares.
     if (supabase.auth.currentUserOrNull() == null) return
+
+    imageView.tag = userId
 
     lifecycleScope.launch {
         try {
             val imageBytes = withContext(Dispatchers.IO) {
-                val path = "$userId/avatar.jpg"
-
                 supabase.storage
                     .from("avatars")
-                    .downloadAuthenticated(path)
+                    .downloadAuthenticated("$userId/avatar.jpg")
+            }
+
+            // Evita mostrar a fotografia errada numa imagem reutilizada.
+            if (imageView.tag != userId) return@launch
+
+            // Confirma novamente que existe uma sessão.
+            if (supabase.auth.currentUserOrNull() == null) {
+                imageView.setImageResource(
+                    R.drawable.avatar_default
+                )
+                return@launch
             }
 
             val bitmap = BitmapFactory.decodeByteArray(
@@ -646,18 +648,47 @@ private fun loadAvatar(
                 imageBytes.size
             )
 
-            if (bitmap != null) {
+            if (bitmap != null && imageView.tag == userId) {
                 imageView.setImageBitmap(bitmap)
             }
 
         } catch (e: Exception) {
             android.util.Log.e(
                 "SKILLBRIDGE_AVATAR",
-                "Erro ao carregar fotografia",
+                "Erro ao carregar fotografia do utilizador: $userId",
                 e
             )
+
+            if (imageView.tag == userId) {
+                imageView.setImageResource(
+                    R.drawable.avatar_default
+                )
+            }
         }
     }
+}
+
+
+private fun createPublicationAuthorAvatar(
+    authorId: String
+): ImageView {
+    val avatar = ImageView(this)
+
+    val size = (44 * resources.displayMetrics.density).toInt()
+
+    avatar.layoutParams = android.widget.LinearLayout.LayoutParams(
+        size,
+        size
+    )
+
+    avatar.scaleType = ImageView.ScaleType.CENTER_CROP
+    avatar.setImageResource(R.drawable.avatar_default)
+
+    if (supabase.auth.currentUserOrNull() != null) {
+        loadAvatar(authorId, avatar)
+    }
+
+    return avatar
 }
 
 
@@ -834,43 +865,65 @@ private fun chooseAvatar() {
 
 
 
-private fun uploadAvatar(uri: android.net.Uri) {
 
+
+private fun uploadAvatar(uri: android.net.Uri) {
     lifecycleScope.launch {
         try {
-            supabase.auth.awaitInitialization()
-            val user = supabase.auth.currentUserOrNull()
-
-            if (user == null) {
-                showMessage("Inicia sessão primeiro.")
-                return@launch
-            }
-
             val imageBytes = withContext(Dispatchers.IO) {
                 compressAvatar(uri)
             }
 
-            val fileName = "${user.id}/avatar.jpg"
-
-            supabase.storage
-                .from("avatars")
-                .upload(
-                    path = fileName,
-                    data = imageBytes
-                ) {
-                    upsert = true
-                }
-
-            showMessage("Fotografia enviada com sucesso!")
-            showProfile()
+            uploadAvatarBytes(imageBytes)
 
         } catch (e: Exception) {
+            android.util.Log.e(
+                "SKILLBRIDGE_AVATAR",
+                "Erro ao processar fotografia",
+                e
+            )
+
             showMessage(
-                "Erro ao enviar fotografia: ${e.message}"
+                "Erro ao enviar fotografia: ${e.message ?: "Erro desconhecido"}"
             )
         }
     }
 }
+
+private suspend fun uploadAvatarBytes(imageBytes: ByteArray) {
+    supabase.auth.awaitInitialization()
+
+    val user = supabase.auth.currentUserOrNull()
+
+    if (user == null) {
+        showMessage("Inicia sessão primeiro.")
+        return
+    }
+
+    if (imageBytes.isEmpty()) {
+        showMessage("Não foi possível processar a fotografia.")
+        return
+    }
+
+    if (imageBytes.size > 5 * 1024 * 1024) {
+        showMessage("A fotografia ultrapassa o limite de 5 MB.")
+        return
+    }
+
+    supabase.storage
+        .from("avatars")
+        .upload(
+            path = "${user.id}/avatar.jpg",
+            data = imageBytes
+        ) {
+            upsert = true
+        }
+
+    showMessage("Fotografia enviada com sucesso!")
+    showProfile()
+}
+
+
 
 
 private fun compressAvatar(uri: android.net.Uri): ByteArray {
@@ -2334,9 +2387,65 @@ private fun showExplorePublications() {
                     }
                 )
             } else {
-                publications.forEach { item ->
+                
+publications.forEach { item ->
 
-                    addTitle(layout, item.title)
+    // Fotografia do autor e título da publicação.
+    val authorRow = android.widget.LinearLayout(this).apply {
+        orientation = android.widget.LinearLayout.HORIZONTAL
+        gravity = android.view.Gravity.CENTER_VERTICAL
+        setPadding(0, 8, 0, 8)
+    }
+
+    if (supabase.auth.currentUserOrNull() != null) {
+        authorRow.addView(
+            createPublicationAuthorAvatar(item.author_id)
+        )
+
+        val authorLabel = android.widget.TextView(this).apply {
+            text = "Autor da publicação"
+            textSize = 14f
+            setPadding(12, 0, 0, 0)
+        }
+
+        authorRow.addView(authorLabel)
+    }
+
+    layout.addView(authorRow)
+
+    addTitle(layout, item.title)
+
+    addText(
+        layout,
+        "Categoria: ${translatePublicationCategory(item.publication_type)}"
+    )
+
+    addText(layout, item.description)
+
+    if (!item.country.isNullOrBlank()) {
+        addText(layout, "País: ${item.country}")
+    }
+
+    if (!item.city.isNullOrBlank()) {
+        addText(layout, "Cidade: ${item.city}")
+    }
+
+    if (!item.contact_email.isNullOrBlank()) {
+        addText(layout, "Contacto: ${item.contact_email}")
+    }
+
+    if (!item.external_url.isNullOrBlank()) {
+        addText(layout, "Ligação: ${item.external_url}")
+    }
+
+    addButton(layout, "🔎 Ver detalhes") {
+        selectedPublication = item
+        navigateTo(Screen.PUBLICATION_DETAILS)
+    }
+
+    addText(layout, "────────────────────")
+}
+
 
                     addText(
                         layout,
