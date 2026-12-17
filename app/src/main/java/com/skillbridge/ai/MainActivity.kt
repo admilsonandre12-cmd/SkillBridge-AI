@@ -44,6 +44,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
 import com.google.firebase.messaging.FirebaseMessaging
+import android.content.ContentValues
+import android.provider.MediaStore
+import androidx.activity.result.contract.ActivityResultContracts
 
 @kotlinx.serialization.Serializable
 private data class ContactMessageInsert(
@@ -195,6 +198,53 @@ private val avatarPicker =
             uploadAvatar(uri)
         }
     }
+    
+private val avatarCameraLauncher =
+    registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+
+        if (bitmap != null) {
+            lifecycleScope.launch {
+                try {
+                    val user = supabase.auth.currentUserOrNull()
+
+                    if (user == null) {
+                        showMessage("Inicia sessão primeiro.")
+                        return@launch
+                    }
+
+                    val imageBytes = withContext(Dispatchers.IO) {
+                        val output = ByteArrayOutputStream()
+                        bitmap.compress(
+                            Bitmap.CompressFormat.JPEG,
+                            90,
+                            output
+                        )
+                        output.toByteArray()
+                    }
+
+                    val fileName = "${user.id}/avatar.jpg"
+
+                    supabase.storage
+                        .from("avatars")
+                        .upload(
+                            path = fileName,
+                            data = imageBytes
+                        ) {
+                            upsert = true
+                        }
+
+                    showMessage("Fotografia enviada com sucesso!")
+                    showProfile()
+
+                } catch (e: Exception) {
+                    showMessage("Erro ao enviar fotografia: ${e.message}")
+                }
+            }
+        }
+    }
+
 
     private var profileImageView: ImageView? = null
 
@@ -753,14 +803,30 @@ override fun onNewIntent(intent: Intent) {
         super.onSaveInstanceState(outState)
     }
 
+
 private fun chooseAvatar() {
     if (!isAuthenticated) {
         showMessage("Inicia sessão para alterar a fotografia.")
         return
     }
 
-    avatarPicker.launch("image/*")
+    val options = arrayOf(
+        "📷 Tirar fotografia",
+        "🖼️ Escolher da Galeria"
+    )
+
+    AlertDialog.Builder(this)
+        .setTitle("Alterar fotografia de perfil")
+        .setItems(options) { _, which ->
+            when (which) {
+                0 -> avatarCameraLauncher.launch(null)
+                1 -> avatarPicker.launch("image/*")
+            }
+        }
+        .setNegativeButton("Cancelar", null)
+        .show()
 }
+
 
 
 private fun uploadAvatar(uri: android.net.Uri) {
