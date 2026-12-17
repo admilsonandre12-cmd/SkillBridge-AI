@@ -3932,9 +3932,7 @@ private fun showPartnerships() {
     addButton(layout, "🤝 Quero ser parceiro") {
         showPartnershipForm()
     }
-addButton(layout, "🤝 Conhecer parcerias internacionais") {
-    showPartnerships()
-}
+
     addBackButton(layout)
 }
 
@@ -3982,7 +3980,8 @@ private fun showPartnershipForm() {
 }
 
 
-   private fun showContact() {
+   
+private fun showContact() {
     val layout = createScrollLayout()
 
     addTitle(layout, "Contacto")
@@ -4023,12 +4022,9 @@ private fun showPartnershipForm() {
         "A SkillBridge AI valoriza a transparência, o respeito e a comunicação directa com os seus utilizadores e parceiros."
     )
 
-    addButton(layout, "✉️ Enviar mensagem à Administração") {
-        showContactForm()
-    }
-
     addBackButton(layout)
-   }
+}
+
    
 private fun showCreateOrganization() {
     if (!isAuthenticated) {
