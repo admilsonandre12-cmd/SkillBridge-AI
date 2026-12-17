@@ -1441,9 +1441,14 @@ private fun showWelcomeScreen() {
 
 
 
+
 private fun showHome() {
     val layout = createScrollLayout()
 
+    // Cabeçalho
+    addMenuBar(layout)
+
+    // Apresentação
     addTitle(layout, "O teu futuro começa aqui.")
 
     val intro = TextView(this).apply {
@@ -1455,13 +1460,47 @@ private fun showHome() {
     }
     layout.addView(intro)
 
-    addButton(layout, "🚀 Explorar a plataforma") {
-        navigateTo(Screen.DASHBOARD)
+    // Botões independentes de autenticação
+    val authButtons = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
     }
 
-    // Botão sempre disponível, inclusive para visitantes
-    addButton(layout, "Iniciar sessão / Criar conta") {
-        navigateTo(Screen.ACCOUNT)
+    val loginButton = criarBotao("Iniciar sessão") {
+        showLoginDialog()
+    }
+
+    val registerButton = criarBotao("Criar conta") {
+        showRegisterDialog()
+    }
+
+    val loginParams = LinearLayout.LayoutParams(
+        0,
+        dp(52),
+        1f
+    )
+    loginParams.setMargins(dp(4), 0, dp(6), 0)
+
+    val registerParams = LinearLayout.LayoutParams(
+        0,
+        dp(52),
+        1f
+    )
+    registerParams.setMargins(dp(6), 0, dp(4), 0)
+
+    authButtons.addView(loginButton, loginParams)
+    authButtons.addView(registerButton, registerParams)
+
+    val authParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+    authParams.setMargins(0, dp(8), 0, dp(18))
+    layout.addView(authButtons, authParams)
+
+    // Explorar plataforma
+    addButton(layout, "🚀 Explorar a plataforma") {
+        navigateTo(Screen.DASHBOARD)
     }
 
     addButton(layout, "Aprendizagem") {
@@ -1490,7 +1529,7 @@ private fun showHome() {
         title: String,
         description: String,
         buttonText: String,
-        publicationCategory: String? = null
+        publicationCategory: String
     ) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1503,9 +1542,9 @@ private fun showHome() {
             elevation = dp(3).toFloat()
         }
 
-        val image = android.widget.ImageView(this).apply {
+        val image = ImageView(this).apply {
             setImageResource(imageRes)
-            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            scaleType = ImageView.ScaleType.CENTER_CROP
             adjustViewBounds = false
         }
 
@@ -1605,7 +1644,8 @@ private fun showHome() {
         R.drawable.img_07_compra_e_venda,
         "Compra e venda",
         "Descobre oportunidades de compra e venda na plataforma.",
-        "Explorar compra e venda"
+        "Explorar compra e venda",
+        "product"
     )
 
     // 08 - Produtos
@@ -1705,6 +1745,7 @@ private fun showHome() {
         }
     }
 }
+
 
 
 
