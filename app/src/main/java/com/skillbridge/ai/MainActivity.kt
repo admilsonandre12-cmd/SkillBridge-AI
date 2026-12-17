@@ -5191,11 +5191,11 @@ addButton(layout, "ℹ️ Sobre a SkillBridge AI") {
             "Uma plataforma internacional dedicada à aprendizagem, ao desenvolvimento de talentos e à ligação entre pessoas e oportunidades.\n\n" +
             "Versão: 1.0"
         )
-        .setPositiveButton("Fechar", null)
+                .setPositiveButton("Fechar", null)
         .show()
+
+    addBackButton(layout)
 }
-        addBackButton(layout)
-    }
 
     private fun showLanguageDialog() {
         val languages = arrayOf(
