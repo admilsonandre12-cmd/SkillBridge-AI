@@ -207,6 +207,7 @@ private val avatarCameraLauncher =
         if (bitmap != null) {
             lifecycleScope.launch {
                 try {
+                    supabase.auth.awaitInitialization()
                     val user = supabase.auth.currentUserOrNull()
 
                     if (user == null) {
@@ -515,6 +516,7 @@ private enum class Screen {
 
     lifecycleScope.launch {
         try {
+            supabase.auth.awaitInitialization()
             val session = supabase.auth.currentSessionOrNull()
             android.util.Log.d(
     "SKILLBRIDGE_ADMIN",
@@ -833,6 +835,7 @@ private fun uploadAvatar(uri: android.net.Uri) {
 
     lifecycleScope.launch {
         try {
+            supabase.auth.awaitInitialization()
             val user = supabase.auth.currentUserOrNull()
 
             if (user == null) {
