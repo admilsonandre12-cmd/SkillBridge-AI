@@ -1468,8 +1468,6 @@ private fun showWelcomeScreen() {
 private fun showHome() {
     val layout = createScrollLayout()
 
-    // Cabeçalho
-    addMenuBar(layout)
 
     // Apresentação
     addTitle(layout, "O teu futuro começa aqui.")
@@ -1490,12 +1488,24 @@ private fun showHome() {
     }
 
     val loginButton = criarBotao("Iniciar sessão") {
-        showLoginDialog()
-    }
+    showLoginDialog()
+}.apply {
+    setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            Color.rgb(25, 118, 210)
+        )
+    )
+}
 
-    val registerButton = criarBotao("Criar conta") {
-        showRegisterDialog()
-    }
+val registerButton = criarBotao("Criar conta") {
+    showRegisterDialog()
+}.apply {
+    setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            Color.rgb(46, 125, 50)
+        )
+    )
+}
 
     val loginParams = LinearLayout.LayoutParams(
         0,
@@ -1547,6 +1557,24 @@ private fun showHome() {
     }
     layout.addView(sectionTitle)
 
+    
+    // Quadro único das categorias
+    val categoriesPanel = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(10), dp(12), dp(10), dp(12))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(20).toFloat()
+            setStroke(dp(1), Color.rgb(225, 233, 244))
+        }
+        elevation = dp(3).toFloat()
+    }
+
+    var currentRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+    }
+    var cardsInRow = 0
+
     fun addHomeCard(
         imageRes: Int,
         title: String,
@@ -1556,42 +1584,39 @@ private fun showHome() {
     ) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(12), dp(12), dp(16))
+            setPadding(dp(8), dp(8), dp(8), dp(10))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = dp(18).toFloat()
+                setColor(Color.rgb(248, 250, 253))
+                cornerRadius = dp(14).toFloat()
                 setStroke(dp(1), Color.rgb(225, 233, 244))
             }
-            elevation = dp(3).toFloat()
         }
 
         val image = ImageView(this).apply {
             setImageResource(imageRes)
             scaleType = ImageView.ScaleType.CENTER_CROP
-            adjustViewBounds = false
         }
 
-        val imageParams = LinearLayout.LayoutParams(
+        card.addView(image, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(155)
-        )
-        imageParams.bottomMargin = dp(14)
-        card.addView(image, imageParams)
+            dp(105)
+        ))
 
         val heading = TextView(this).apply {
             text = title
-            textSize = 19f
+            textSize = 16f
             setTextColor(Color.rgb(16, 43, 80))
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, 0, 0, dp(8))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(6))
         }
         card.addView(heading)
 
         val detail = TextView(this).apply {
             text = description
-            textSize = 14f
+            textSize = 12f
             setTextColor(Color.rgb(85, 101, 122))
-            setPadding(0, 0, 0, dp(12))
+            gravity = Gravity.CENTER
         }
         card.addView(detail)
 
@@ -1601,12 +1626,24 @@ private fun showHome() {
         })
 
         val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
+            0,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            1f
         )
-        params.bottomMargin = dp(16)
-        layout.addView(card, params)
+        params.setMargins(dp(4), dp(4), dp(4), dp(8))
+        currentRow.addView(card, params)
+
+        cardsInRow++
+
+        if (cardsInRow == 2) {
+            categoriesPanel.addView(currentRow)
+            currentRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            cardsInRow = 0
+        }
     }
+
 
     // 01 - Emprego
     addHomeCard(
@@ -1742,6 +1779,21 @@ private fun showHome() {
         "Ver publicações",
         "other"
     )
+    
+    // Adicionar a última linha, mesmo que tenha apenas um cartão
+    if (cardsInRow > 0) {
+        categoriesPanel.addView(currentRow)
+    }
+
+    // Mostrar o quadro completo na página inicial
+    val panelParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+    panelParams.bottomMargin = dp(18)
+
+    layout.addView(categoriesPanel, panelParams)
+
 
     addText(
         layout,
