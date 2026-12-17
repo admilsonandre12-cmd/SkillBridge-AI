@@ -1544,9 +1544,20 @@ val registerButton = criarBotao("Criar conta") {
         navigateTo(Screen.OPPORTUNITIES)
     }
 
-    addButton(layout, "Assistente AI") {
-        navigateTo(Screen.ASSISTANT)
+    addButton(layout, "🤖 Assistente AI") {
+    navigateTo(Screen.ASSISTANT)
     }
+    val announcementsButton = criarBotao("📢 Criar anúncios e Novidades") {
+    showCreatePublication()
+}.apply {
+    setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            Color.rgb(239, 108, 0)
+        )
+    )
+}
+
+layout.addView(announcementsButton)
 
     val sectionTitle = TextView(this).apply {
         text = "DESCOBRE O QUE PODES ALCANÇAR"
